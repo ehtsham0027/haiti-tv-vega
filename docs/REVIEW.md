@@ -26,7 +26,8 @@ Fire OS app and Laravel backend are not modified by this repository.
    strict VPT package/ABI validation or examine packaged assets. The new
    collector requires `vpt validate`, checks VPT ID/version/build number,
    unpacks the actual package using VPT, compares all five web assets with the
-   built source, and requires a compiled runtime payload in `lib/`.
+   built source, and requires the compiled RN 0.83 Hermes bytecode payload in
+   `bundle/index.hermes.bundle` (the RN runtime itself is OS-provided).
 5. CI refuses existing native output to prevent an old package from being
    mistaken for a fresh build. `VALIDATED.json` is written last, and the upload
    step requires both a successful build step and that validation marker.

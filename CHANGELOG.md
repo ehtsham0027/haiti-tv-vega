@@ -13,3 +13,5 @@
   generated package after the SDK inserts its OS-version module declarations.
 - Discover the package manifest beneath VPT's extraction directory rather than
   assuming a flat extraction layout; preserve VPT metadata/unpack diagnostics.
+- Check the actual RN 0.83 compiled payload in `bundle/index.hermes.bundle`;
+  an app-owned `lib/` is not required when using the OS-provided RN runtime.
