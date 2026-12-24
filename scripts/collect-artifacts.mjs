@@ -22,16 +22,36 @@ const validation = vpt(['validate', source]);
 console.log(validation);
 await writeFile('logs/vpt-package-validation.log', validation);
 const rawInfo = vpt(['info', source, '--json']);
+await writeFile('logs/vpt-package-info.json', rawInfo);
 const metadata = JSON.parse(rawInfo);
 if (metadata.id !== PACKAGE_ID || metadata.version !== appVersion || String(metadata.build_number) !== buildNumber) throw new Error('VPT metadata does not match the requested package/version/build number.');
 const contents = vpt(['show-contents', source]);
 await writeFile('logs/vpt-package-contents.txt', contents);
 const inspection = path.join(native, 'package-inspection/armv7');
-vpt(['unpack', source, '--dest-path', inspection]);
-const packagedManifest = TOML.parse(await readFile(path.join(inspection, 'manifest.toml'), 'utf8'));
+const unpackLog = vpt(['unpack', source, '--dest-path', inspection]);
+await writeFile('logs/vpt-unpack.log', unpackLog);
+// VPT may create a named package directory beneath the destination. Discover
+// the real manifest root instead of assuming it is directly at --dest-path.
+async function findManifests(directory, depth = 0) {
+  if (depth > 12) throw new Error('Unexpected VPT extraction depth.');
+  const matches = [];
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const filename = path.join(directory, entry.name);
+    if (entry.isDirectory()) matches.push(...await findManifests(filename, depth + 1));
+    else if (entry.name === 'manifest.toml') {
+      const candidate = TOML.parse(await readFile(filename, 'utf8'));
+      if (candidate.package?.id === PACKAGE_ID) matches.push(filename);
+    }
+  }
+  return matches;
+}
+const manifests = await findManifests(inspection);
+if (manifests.length !== 1) throw new Error(`Expected one extracted Haiti TV package manifest; found ${manifests.length}. See vpt-unpack.log.`);
+const packageRoot = path.dirname(manifests[0]);
+const packagedManifest = TOML.parse(await readFile(manifests[0], 'utf8'));
 assertManifest(packagedManifest);
 for (const file of ['index.html', 'app.js', 'app.css', 'logo.png', 'SHAKA-LICENSE']) {
-  const actual = await readFile(path.join(inspection, 'assets/haiti', file));
+  const actual = await readFile(path.join(packageRoot, 'assets/haiti', file));
   const expected = await readFile(path.join('dist/haiti', file));
   if (!actual.equals(expected)) throw new Error(`Packaged web asset differs or is missing: ${file}`);
 }
@@ -40,7 +60,7 @@ async function countFiles(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) total += entry.isDirectory() ? await countFiles(path.join(directory, entry.name)) : 1;
   return total;
 }
-if (await countFiles(path.join(inspection, 'lib')) === 0) throw new Error('VPKG has no compiled runtime payload.');
+if (await countFiles(path.join(packageRoot, 'lib')) === 0) throw new Error('VPKG has no compiled runtime payload.');
 const digest = createHash('sha256').update(await readFile(source)).digest('hex');
 const output = 'artifacts/package';
 await mkdir(output, { recursive: true });

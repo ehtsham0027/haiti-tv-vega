@@ -11,3 +11,5 @@
 - Added the launch-message module declaration required by VPT. Source checks
   and project doctor run before the build; strict VPT checks run on the actual
   generated package after the SDK inserts its OS-version module declarations.
+- Discover the package manifest beneath VPT's extraction directory rather than
+  assuming a flat extraction layout; preserve VPT metadata/unpack diagnostics.
