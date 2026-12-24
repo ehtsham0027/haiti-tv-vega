@@ -1,0 +1,133 @@
+name: Build Haiti TV for Vega
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Vega build number (must exceed previous Amazon submissions)
+        required: true
+        default: '24'
+        type: string
+      app_version:
+        description: App version (increase for updates, for example 24.0.1)
+        required: true
+        default: '24.0.0'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: haiti-tv-vega-packaging
+  cancel-in-progress: false
+
+jobs:
+  package:
+    # Public repository + standard runner. Private repositories are deliberately skipped.
+    if: ${{ github.event.repository.private == false }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 75
+    env:
+      CI: 'true'
+      NONINTERACTIVE: 'true'
+      SKIP_VVD_INSTALL: 'true'
+      SKIP_SDK_INSTALL: 'false'
+      VEGA_BUILD_NUMBER: ${{ inputs.build_number }}
+      VEGA_APP_VERSION: ${{ inputs.app_version }}
+      NPM_CONFIG_AUDIT: 'false'
+      NPM_CONFIG_FUND: 'false'
+      NODE_OPTIONS: --max-old-space-size=4096
+    defaults:
+      run:
+        shell: bash --noprofile --norc -e -o pipefail {0}
+    steps:
+      - name: Check out the standalone Vega repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Check inputs, source scope and build host
+        timeout-minutes: 2
+        run: |
+          mkdir -p logs
+          node scripts/ci/preflight.mjs | tee logs/preflight.log
+          df -h . | tee logs/disk-space.txt
+
+      - name: Install Ubuntu build prerequisites
+        timeout-minutes: 10
+        run: |
+          sudo apt-get update 2>&1 | tee logs/apt-update.log
+          sudo apt-get install -y --no-install-recommends curl ca-certificates tar jq build-essential cmake ninja-build pkg-config python3 python3-dev lz4 unzip watchman 2>&1 | tee logs/host-dependencies.log
+
+      - name: Install official Vega SDK without a virtual device
+        timeout-minutes: 25
+        run: bash scripts/ci/install-sdk.sh 2>&1 | tee logs/sdk-install.log
+
+      - name: Verify exact SDK and package tooling
+        timeout-minutes: 5
+        run: bash scripts/ci/verify-sdk.sh 2>&1 | tee logs/sdk-verification.log
+
+      - name: Install locked web and test dependencies
+        timeout-minutes: 8
+        run: npm ci --registry=https://registry.npmjs.org 2>&1 | tee logs/npm-ci.log
+
+      - name: Install test browser (not Vega Virtual Device)
+        timeout-minutes: 8
+        run: npx --no-install playwright install --with-deps chromium 2>&1 | tee logs/test-browser-install.log
+
+      - name: Validate source manifest and configuration
+        timeout-minutes: 3
+        run: npm run check:source 2>&1 | tee logs/source-validation.log
+
+      - name: Run all 13 existing tests
+        timeout-minutes: 5
+        run: npm run test:ci 2>&1 | tee logs/tests.log
+
+      - name: Generate, validate and build native release
+        id: native
+        timeout-minutes: 30
+        run: |
+          bash scripts/build-vega.sh 2>&1 | tee logs/native-build.log
+          test -f artifacts/package/VALIDATED.json
+          echo 'validated=true' >> "$GITHUB_OUTPUT"
+
+      - name: Upload validated physical-device VPKG and checksums
+        if: ${{ success() && steps.native.outputs.validated == 'true' }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Haiti-TV-Vega-v${{ inputs.app_version }}-build${{ inputs.build_number }}-armv7
+          path: artifacts/package/
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+      - name: Prepare bounded build diagnostics
+        if: ${{ always() }}
+        run: node scripts/ci/diagnostics.mjs
+
+      - name: Upload build logs and SDK version (including failures)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: Haiti-TV-Vega-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts/diagnostics/
+          if-no-files-found: warn
+          retention-days: 1
+
+      - name: Write honest build status
+        if: ${{ always() }}
+        env:
+          PACKAGE_VALIDATED: ${{ steps.native.outputs.validated }}
+        run: |
+          if [[ "$PACKAGE_VALIDATED" == 'true' ]]; then
+            echo 'A release VPKG passed VPT validation, metadata and packaged-content checks. See the package artifact. Physical-device playback and Amazon review remain pending.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'No validated VPKG is claimed. Download diagnostics and inspect the first failed step. If Amazon returned an access restriction, use its documented access process; this pipeline does not bypass it.' >> "$GITHUB_STEP_SUMMARY"
+          fi

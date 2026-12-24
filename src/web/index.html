@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' http: https:; media-src http: https: blob:; connect-src http: https:; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Haiti TV</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header>
+    <img class="brand" src="logo.png" alt="Haiti TV">
+    <div><h1>Haiti TV</h1><p>Live television</p></div>
+    <span id="clock" aria-hidden="true"></span>
+    <button id="refresh">Refresh channels</button>
+    <button id="settings">Device information</button>
+  </header>
+  <main>
+    <section class="catalog" aria-label="Channels">
+      <h2>Live channels <span id="count"></span></h2>
+      <div id="channels" role="list"></div>
+    </section>
+    <section class="viewer" aria-label="Video player">
+      <div id="screen">
+        <video id="video" playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1"></video>
+        <div id="placeholder"><img src="logo.png" alt=""><p>Select a channel to watch</p></div>
+        <div id="playerNotice" role="status"></div>
+        <div id="fullscreenControls"><button id="leaveFullscreen">Back to channels</button></div>
+      </div>
+      <h2 id="channelTitle">Welcome to Haiti TV</h2>
+      <p id="status" role="status" aria-live="polite">Loading channels…</p>
+      <div id="controls">
+        <button id="play" disabled>Play</button>
+        <button id="retry" disabled>Retry channel</button>
+        <button id="fullscreen" disabled>Full screen</button>
+      </div>
+      <p class="hint">Use the arrow buttons to browse, OK to select, and Back to return.</p>
+    </section>
+  </main>
+  <footer><span id="deviceId"></span><span>Menu: device information · Play/Pause: playback</span></footer>
+  <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+    <div class="dialogCard"><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="dialogActions"><button id="dialogCancel" hidden>Cancel</button><button id="dialogClose">Close</button></div></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

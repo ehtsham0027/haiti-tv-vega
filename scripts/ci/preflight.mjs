@@ -1,0 +1,16 @@
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const nodeVersion = readFileSync('.nvmrc', 'utf8').trim();
+if (process.versions.node !== nodeVersion) throw new Error(`Expected Node.js ${nodeVersion}; got ${process.versions.node}.`);
+if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('CI requires Ubuntu Linux x64.');
+const osRelease = readFileSync('/etc/os-release', 'utf8');
+if (!/^ID=ubuntu$/m.test(osRelease) || !/^VERSION_ID="(?:22\.04|24\.04)"$/m.test(osRelease)) throw new Error('Use Ubuntu 22.04 or 24.04.');
+const { vegaSdkVersion } = JSON.parse(readFileSync('vega-sdk-requirements.json', 'utf8'));
+if (vegaSdkVersion !== '2.0.10945') throw new Error('SDK pin changed; review compatibility before changing CI.');
+if (!/^[1-9][0-9]{0,9}$/.test(process.env.VEGA_BUILD_NUMBER || '') || BigInt(process.env.VEGA_BUILD_NUMBER) > 2147483647n) throw new Error('Use a build number from 1 to 2147483647.');
+if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(process.env.VEGA_APP_VERSION || '')) throw new Error('Use a three-part numeric app version, for example 24.0.0.');
+const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
+const forbidden = /(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|vendor|node_modules|storage|Laravel|FireTV_Haiti_Channel[^/]*)(?:\/|$)|\.(?:apk|vpkg|pem|key|p12|pfx|jks|keystore)$/i;
+const blocked = files.filter(file => forbidden.test(file));
+if (blocked.length) throw new Error(`Remove excluded files from Git: ${blocked.join(', ')}`);
+console.log(JSON.stringify({ node: process.versions.node, sdk: vegaSdkVersion, platform: process.platform, arch: process.arch, buildNumber: process.env.VEGA_BUILD_NUMBER, appVersion: process.env.VEGA_APP_VERSION, commit: process.env.GITHUB_SHA || 'local', files: files.length }, null, 2));

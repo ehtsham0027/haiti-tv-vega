@@ -1,0 +1,12 @@
+import { build } from 'esbuild';
+import { mkdir, copyFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const output = path.join(root, 'dist/haiti');
+await mkdir(output, { recursive: true });
+await build({ entryPoints: [path.join(root, 'src/web/app.mjs')], bundle: true, minify: true, target: 'chrome110', format: 'iife', outfile: path.join(output, 'app.js'), legalComments: 'eof' });
+for (const file of ['index.html', 'app.css']) await copyFile(path.join(root, 'src/web', file), path.join(output, file));
+await copyFile(path.join(root, 'assets/logo.png'), path.join(output, 'logo.png'));
+await copyFile(path.join(root, 'node_modules/shaka-player/LICENSE'), path.join(output, 'SHAKA-LICENSE'));
+console.log(`Web assets built: ${output}`);

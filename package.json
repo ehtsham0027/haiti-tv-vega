@@ -1,0 +1,23 @@
+{
+  "name": "haiti-tv-vega-source",
+  "version": "24.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "build:native": "bash scripts/build-vega.sh",
+    "check:source": "node scripts/validate-config.mjs",
+    "test:ci": "npm run build:web && node scripts/ci/run-tests.mjs",
+    "test": "npm run build:web && node --test tests/core.test.mjs && playwright test",
+    "test:core": "node --test tests/core.test.mjs"
+  },
+  "devDependencies": {
+    "@iarna/toml": "2.2.5",
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.27.2",
+    "shaka-player": "5.4.0"
+  },
+  "engines": {
+    "node": ">=22.14.0 <23"
+  }
+}

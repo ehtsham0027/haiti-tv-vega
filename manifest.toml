@@ -1,0 +1,51 @@
+# App-owned declarations. The SDK template supplies its native build machinery
+# and any additional platform dependencies during configure-native.mjs.
+schema-version = 1
+
+[package]
+id = "com.haiti.haitinewschannel"
+title = "Haiti TV"
+version = "24.0.0"
+icon = "@image/HaitiTV.png"
+
+[os.version]
+min = "2.0"
+target = "2.0"
+
+[[components.interactive]]
+id = "com.haiti.haitinewschannel.main"
+runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
+categories = ["com.amazon.category.main", "com.amazon.category.kepler.media"]
+launch-type = "singleton"
+
+[[wants.service]]
+id = "com.amazon.media.server"
+[[wants.service]]
+id = "com.amazon.mediametrics.service"
+[[wants.service]]
+id = "com.amazon.mediabuffer.service"
+[[wants.service]]
+id = "com.amazon.mediatransform.service"
+[[wants.service]]
+id = "com.amazon.audio.stream"
+[[wants.service]]
+id = "com.amazon.audio.control"
+[[wants.service]]
+id = "com.amazon.kepler.ucc.publisher"
+[[wants.service]]
+id = "com.amazon.gipc.uuid.*"
+
+[[offers.service]]
+id = "com.amazon.gipc.uuid.*"
+[[offers.interaction]]
+id = "com.haiti.haitinewschannel.main"
+
+[[message]]
+uri = "pkg://com.haiti.haitinewschannel.main"
+sender-privileges = ["*"]
+receiver-privileges = ["self"]
+
+# The existing catalog includes HTTP-only streams/images. The API stays HTTPS.
+[network-traffic-policy.cleartext]
+allowed-domains = ["*"]
+blocked-domains = ["haititivi.net", "*.haititivi.net"]
