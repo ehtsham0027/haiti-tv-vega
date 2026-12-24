@@ -40,6 +40,10 @@ id = "com.amazon.gipc.uuid.*"
 [[offers.interaction]]
 id = "com.haiti.haitinewschannel.main"
 
+[[offers.module]]
+id = "/com.haiti.haitinewschannel.main@IMod1"
+includes-messages = ["pkg://com.haiti.haitinewschannel.main"]
+
 [[message]]
 uri = "pkg://com.haiti.haitinewschannel.main"
 sender-privileges = ["*"]

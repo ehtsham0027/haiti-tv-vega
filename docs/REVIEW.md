@@ -10,7 +10,8 @@ Fire OS app and Laravel backend are not modified by this repository.
    constructs one from the SDK's WebView template. This repository adds a
    reviewable app manifest for `com.haiti.haitinewschannel`, Vega OS 2.0 and
    the RN 0.83 runtime. CI checks its syntax/identity/services, merges it with
-   SDK template capabilities, and invokes VPT on the generated native manifest.
+   SDK template capabilities. VPT validates the SDK-generated package manifest
+   after the build supplies its required OS module declarations.
 2. Original root `package.json` contains only web/test tooling, not the native
    Vega runtime. CI generates the native project with the official SDK template
    and resolves its WebView dependencies through `vega project install`.
@@ -32,8 +33,9 @@ Fire OS app and Laravel backend are not modified by this repository.
 6. The existing 6 core and 7 browser tests remain unchanged. The CI test runner
    verifies all 13 ran successfully without skips or flaky retries. API and
    media behavior are simulated; tests do not fetch or play real streams.
-7. Native configuration, SDK doctor, project doctor, native TypeScript and
-   VPT checks run before compilation. Native dependency/template compatibility
+7. Native configuration, SDK doctor, project doctor and native TypeScript checks
+   run before compilation. Strict VPT checks run on the generated package.
+   Native dependency/template compatibility
    and actual playback remain unverified until those steps run on Ubuntu.
 8. No `.env`, `.npmrc`, keys, credentials, PHP files, Android source, APKs,
    database files, SDK redistributions or backend files are included. The

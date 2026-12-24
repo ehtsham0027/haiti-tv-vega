@@ -15,6 +15,7 @@ export function assertManifest(manifest) {
     if (!manifest.wants?.service?.some(service => service.id === id)) throw new Error(`Missing WebView media service ${id}`);
   }
   if (!manifest.offers?.service?.some(service => service.id === 'com.amazon.gipc.uuid.*')) throw new Error('Missing Group IPC offer.');
+  if (!manifest.offers?.module?.some(module => module['includes-messages']?.includes('pkg://' + COMPONENT_ID))) throw new Error('Launch message must be included in an offered module.');
 }
 
 export function validateConfig(nativeDirectory) {

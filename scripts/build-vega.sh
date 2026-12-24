@@ -24,10 +24,11 @@ vega project install --fix
 npm install
 vega project doctor
 node "$project_root/scripts/validate-config.mjs" "$native_root"
-vega exec vpt validate "$native_root/manifest.toml"
-npx --no-install tsc --project tsconfig.ci.json --noEmit
 cp manifest.toml "$project_root/logs/resolved-manifest.toml"
 cp package.json "$project_root/logs/resolved-native-package.json"
+npx --no-install tsc --project tsconfig.ci.json --noEmit
+# SDK 2.0 generates OS-version module declarations during the build. VPT must
+# inspect that generated package, not the pre-build source lacking those entries.
 # Registry URLs in native lockfiles/npmrc are not uploaded as diagnostics.
 npx --no-install react-native build-vega --build-type Release --build-version "$VEGA_APP_VERSION" --build-number "$VEGA_BUILD_NUMBER"
 cd "$project_root"

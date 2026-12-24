@@ -129,10 +129,13 @@ vega project install @amazon-devices/webview --os-version 2.0 --rn-version 0.83
 vega project install --fix
 npm install
 vega project doctor
-vega exec vpt validate /absolute/path/to/native-build/HaitiTV/manifest.toml
 npx --no-install tsc --project tsconfig.ci.json --noEmit
 npx --no-install react-native build-vega --build-type Release --build-version "$VEGA_APP_VERSION" --build-number "$VEGA_BUILD_NUMBER"
 ```
+
+The SDK adds OS-version module declarations at build time. Direct VPT validation
+of the pre-build source is premature; source checks and `project doctor` run
+before compilation, and VPT validates the real generated package afterward.
 
 7. Requires exactly one fresh `build/armv7-release/*.vpkg`. Runs
    `vega exec vpt validate <package>` with strict ABI checking, reads actual

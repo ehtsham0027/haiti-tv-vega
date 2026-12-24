@@ -8,3 +8,6 @@
   manager as the latest available Vega 2.0 SDK on the Ubuntu runner.
 - Preserve official SDK version discovery in failed-installer diagnostics.
   There is no silent version fallback or alternate SDK provider.
+- Added the launch-message module declaration required by VPT. Source checks
+  and project doctor run before the build; strict VPT checks run on the actual
+  generated package after the SDK inserts its OS-version module declarations.
