@@ -3,10 +3,11 @@
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
-**Current status: the repository is published and the workflow has been run;
-no genuine `.vpkg` has been generated yet.** A package is uploaded only
-after the official SDK build and strict VPT validation succeed. Physical-device
-playback testing and Amazon publication are separate requirements.
+**Current status: a genuine Release `.vpkg` was built and validated successfully.**
+[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364)
+produced `Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg`; all 13 tests and strict VPT
+validation passed. Physical-device playback testing and Amazon publication
+remain separate requirements. See [the validation record](VALIDATION.md).
 
 ## Pinned toolchain
 
@@ -29,8 +30,9 @@ during [this GitHub run](https://github.com/ehtsham0027/haiti-tv-vega/actions/ru
 The [compatibility matrix](https://developer.amazon.com/docs/vega/2.0/target-os-version)
 supports SDK 2.0, RN 0.83 and Ubuntu x64. Amazon documents Node.js 22.14.0 or later
 in its [installation guide](https://developer.amazon.com/docs/vega/2.0/install-vega-sdk).
-These establish the pinned baseline; actual installation/build compatibility
-must still pass the workflow. No automatic fallback to another SDK is used.
+This exact baseline passed installation, native type checking, Release compilation
+and strict package validation in the successful run. No automatic fallback to
+another SDK is used.
 
 The SDK generates the native project from `vegaWebview`, retains its native build
 files and resolves the compatible Amazon dependencies. Root `package.json` and
@@ -203,14 +205,13 @@ Inspect the first failed step and diagnostics. Do not rename the source ZIP.
 - **No private repository run**: this is the deliberate free-use condition.
 - **Storage/quota failure**: download/delete older artifacts or wait for their
   one-day expiration. Do not enable paid usage to run this pipeline.
-- **Native template/runtime, TypeScript, doctor or VPT failure**: the source port
-  has not passed a native build yet. Fix the reported native issue; do not skip
+- **Native template/runtime, TypeScript, doctor or VPT failure**: that run has
+  not established a validated package. Fix the reported native issue; do not skip
   validation, disable ABI checking or force a success marker.
 
-From this Windows environment, the official bootstrap and Linux CLI metadata
-endpoints were reachable without credentials (HTTP 200). Downstream SDK access
-from a GitHub runner has **not** been tested. No Amazon access restriction is
-claimed to have occurred unless an actual runner log reports it.
+The official SDK and native dependencies installed successfully on the Ubuntu
+GitHub runner without Amazon credentials. No SDK authentication/access refusal
+was observed. Future access restrictions must be reported from their actual logs.
 
 ## Local checks and device testing
 

@@ -2,6 +2,11 @@
 
 ## December 25, 2026
 
+- Successfully built and strictly validated the genuine armv7 Release VPKG in
+  GitHub Actions run `51661174364` from commit `9ab1ae2f688e04779883e59737eb9f26c45c3031`.
+  All 13 tests passed. Uploaded package and diagnostic artifacts, downloaded the
+  package locally and verified its SHA-256 against both validation records.
+  Physical-device playback and Amazon submission remain outstanding.
 - Published the standalone repository and started manual GitHub Actions runs.
 - Corrected the SDK pin from the documentation example `2.0.10945` (rejected
   by the actual registry) to **2.0.15159**, explicitly listed by Amazon's SDK
