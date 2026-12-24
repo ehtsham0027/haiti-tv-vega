@@ -15,3 +15,6 @@
   assuming a flat extraction layout; preserve VPT metadata/unpack diagnostics.
 - Check the actual RN 0.83 compiled payload in `bundle/index.hermes.bundle`;
   an app-owned `lib/` is not required when using the OS-provided RN runtime.
+- Run `vpt unpack` with an isolated working directory. The installed CLI's
+  extraction behavior ignored `--dest-path`, so validation uses its actual
+  current-directory default without weakening package/asset checks.

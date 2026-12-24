@@ -14,8 +14,8 @@ if (packages.length !== 1) throw new Error('Expected exactly one freshly built a
 const source = path.join(folder, packages[0]);
 const size = (await stat(source)).size;
 if (size === 0 || size > 100 * 1024 * 1024) throw new Error('Empty package or package exceeds the 100 MiB artifact budget.');
-function vpt(args) {
-  return execFileSync('vega', ['exec', 'vpt', ...args], { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
+function vpt(args, cwd = process.cwd()) {
+  return execFileSync('vega', ['exec', 'vpt', ...args], { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'inherit'] });
 }
 // Strict manifest/ABI validation is required. Do not disable ABI checks.
 const validation = vpt(['validate', source]);
@@ -28,7 +28,10 @@ if (metadata.id !== PACKAGE_ID || metadata.version !== appVersion || String(meta
 const contents = vpt(['show-contents', source]);
 await writeFile('logs/vpt-package-contents.txt', contents);
 const inspection = path.join(native, 'package-inspection/armv7');
-const unpackLog = vpt(['unpack', source, '--dest-path', inspection]);
+await mkdir(inspection, { recursive: true });
+// The installed CLI ignored --dest-path and extracted into its current working
+// directory. Use VPT's default destination in an isolated inspection directory.
+const unpackLog = vpt(['unpack', source], inspection);
 await writeFile('logs/vpt-unpack.log', unpackLog);
 // VPT may create a named package directory beneath the destination. Discover
 // the real manifest root instead of assuming it is directly at --dest-path.
