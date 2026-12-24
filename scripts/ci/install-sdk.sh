@@ -14,6 +14,10 @@ fi
 sha256sum "$installer_path" > logs/installer-SHA256.txt
 # Execute exactly the downloaded official installer, with the documented CI flags.
 if ! bash "$installer_path"; then
+  if [[ -x "$HOME/vega/bin/vega" ]]; then
+    echo 'Available SDK versions from the official Amazon SDK manager:'
+    "$HOME/vega/bin/vega" sdk list-remote || echo 'Official SDK version discovery also failed.'
+  fi
   echo 'Official Amazon installer failed. The SDK build is stopped. If the preceding output reports 401, 403, authentication or license restrictions, obtain access through Amazon; do not substitute another distribution.' >&2
   exit 1
 fi
