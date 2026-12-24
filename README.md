@@ -3,8 +3,8 @@
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
-**Current status: the pipeline is prepared; no GitHub-hosted SDK build has been
-run and no genuine `.vpkg` has been generated here.** A package is uploaded only
+**Current status: the repository is published and the workflow has been run;
+no genuine `.vpkg` has been generated yet.** A package is uploaded only
 after the official SDK build and strict VPT validation succeed. Physical-device
 playback testing and Amazon publication are separate requirements.
 
@@ -13,7 +13,7 @@ playback testing and Amazon publication are separate requirements.
 | Item | Version / configuration |
 | --- | --- |
 | Runner | Standard GitHub-hosted `ubuntu-22.04`, x64 |
-| Amazon Vega SDK | `2.0.10945`, pinned in `vega-sdk-requirements.json` |
+| Amazon Vega SDK | `2.0.15159`, pinned in `vega-sdk-requirements.json` |
 | Node.js | `22.14.0`, pinned in `.nvmrc` |
 | Device OS | Vega OS minimum `2.0`, target `2.0` |
 | Runtime | React Native `0.83`, Vega `react-native-kepler` 4.x |
@@ -22,7 +22,10 @@ playback testing and Amazon publication are separate requirements.
 | Default app version / build | `24.0.0` / `24` |
 
 Amazon's [CI guide](https://developer.amazon.com/docs/vega/2.0/continuous-integration)
-uses SDK `2.0.10945` with non-interactive installation and optional VVD exclusion.
+documents non-interactive installation and optional VVD exclusion. Its example
+version `2.0.10945` was rejected by the live registry. The current pin
+`2.0.15159` was verified in the official SDK manager's remote version list
+during [this GitHub run](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51658758785).
 The [compatibility matrix](https://developer.amazon.com/docs/vega/2.0/target-os-version)
 supports SDK 2.0, RN 0.83 and Ubuntu x64. Amazon documents Node.js 22.14.0 or later
 in its [installation guide](https://developer.amazon.com/docs/vega/2.0/install-vega-sdk).
@@ -81,8 +84,8 @@ in your account email settings if preferred. Use Git Credential Manager/browser
 authentication for the push. Do not put a password or token into the remote URL,
 workflow, `.npmrc`, source file or commit.
 
-The supplied local folder is initialized on `main` with source staged for your
-review, without a commit, remote or publication. A ZIP export does not contain
+The working repository is published at
+https://github.com/ehtsham0027/haiti-tv-vega on `main`. A ZIP export does not contain
 `.git`, so its first command initializes it. If `origin` already exists, inspect
 `git remote -v` and use `git remote set-url origin <your repository URL>` as needed.
 
@@ -109,7 +112,7 @@ the Vega Virtual Device and does not test Vega playback.
    version inputs and tracked-file scope.
 2. Installs native Ubuntu build tools and downloads the official installer from
    `https://sdk-installer.vega.labcollab.net/get_vvm.sh`.
-3. Installs SDK `2.0.10945` with `NONINTERACTIVE=true`,
+3. Installs SDK `2.0.15159` with `NONINTERACTIVE=true`,
    `SKIP_VVD_INSTALL=true`, `SKIP_SDK_INSTALL=false` and the exact
    `VEGA_SDK_VERSION`. Records the downloaded installer's SHA-256.
 4. Verifies active SDK output, runs `vega sdk config doctor` and confirms VPT

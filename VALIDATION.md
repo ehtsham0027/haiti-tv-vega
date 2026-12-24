@@ -1,7 +1,7 @@
 # Packaging pipeline validation — December 25, 2026
 
 **No genuine `.vpkg` has been generated or validated during this preparation.**
-No GitHub workflow run, Amazon upload or physical-device playback is claimed.
+GitHub runs are recorded below. No Amazon upload or physical-device playback is claimed.
 
 ## Passed locally
 
@@ -38,7 +38,7 @@ restrictions rather than using a substitute SDK or bypass.
 
 ## Still unverified until the GitHub run
 
-- Ubuntu prerequisites and SDK 2.0.10945 non-interactive installation without VVD.
+- SDK 2.0.15159 non-interactive installation without VVD.
 - Active SDK doctor, generated template and dependency resolution.
 - Generated native manifest VPT check, project doctor and native TypeScript.
 - Release compilation and creation of the armv7 `.vpkg`.
@@ -72,3 +72,16 @@ A02E148C49A131148A2DEDA2D91DB2E15D88E4B41880AF9076C06C44417473CE  Haiti-TV-Vega-
 The Laravel backend and Fire OS source were not edited. Device playback,
 subscription/account access, content rights, privacy and Amazon review remain
 separate release acceptance requirements after a genuine package is built.
+
+## Initial GitHub runs
+
+- [Initial run](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51658565204):
+  Ubuntu host setup and Node 22.14.0 passed. The official installer installed
+  Vega CLI 1.4.10, then rejected the documentation example SDK pin with
+  `Version not found: main@2.0.10945 (channel: main)`.
+- [SDK discovery run](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51658758785):
+  repeated the exact error and ran the official `vega sdk list-remote` command.
+  Amazon listed `2.0.15159 [LATEST]`, `2.0.14568`, and `2.0.13986`.
+  The reviewed SDK pin and validation checks were updated to **2.0.15159**.
+  Neither run produced a VPKG; diagnostics were uploaded. No HTTP authentication
+  refusal was observed in these installer attempts.

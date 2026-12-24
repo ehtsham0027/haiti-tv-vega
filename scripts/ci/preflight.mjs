@@ -6,7 +6,7 @@ if (process.platform !== 'linux' || process.arch !== 'x64') throw new Error('CI 
 const osRelease = readFileSync('/etc/os-release', 'utf8');
 if (!/^ID=ubuntu$/m.test(osRelease) || !/^VERSION_ID="(?:22\.04|24\.04)"$/m.test(osRelease)) throw new Error('Use Ubuntu 22.04 or 24.04.');
 const { vegaSdkVersion } = JSON.parse(readFileSync('vega-sdk-requirements.json', 'utf8'));
-if (vegaSdkVersion !== '2.0.10945') throw new Error('SDK pin changed; review compatibility before changing CI.');
+if (vegaSdkVersion !== '2.0.15159') throw new Error('SDK pin changed; review compatibility before changing CI.');
 if (!/^[1-9][0-9]{0,9}$/.test(process.env.VEGA_BUILD_NUMBER || '') || BigInt(process.env.VEGA_BUILD_NUMBER) > 2147483647n) throw new Error('Use a build number from 1 to 2147483647.');
 if (!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/.test(process.env.VEGA_APP_VERSION || '')) throw new Error('Use a three-part numeric app version, for example 24.0.0.');
 const files = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);

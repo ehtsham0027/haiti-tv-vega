@@ -17,9 +17,10 @@ Fire OS app and Laravel backend are not modified by this repository.
    It refuses a runtime other than `react-native-kepler` 4.x / RN 0.83.
 3. The original Node range `>=22` is too broad to encode Amazon's minimum.
    This repository pins Node **22.14.0** and declares `>=22.14.0 <23`.
-   `vega-sdk-requirements.json` pins SDK **2.0.10945**, the exact 2.0 build used
-   in Amazon's official CI guide. This is a documented compatible baseline,
-   not evidence that SDK installation or a native build has passed here.
+   `vega-sdk-requirements.json` now pins SDK **2.0.15159**, listed as latest
+   by the official SDK manager in the GitHub runner. Amazon's CI example pin
+   `2.0.10945` failed with `Version not found`; it was corrected using the
+   official remote version list, without an SDK-provider substitution.
 4. Original artifact collection checks package metadata but does not invoke
    strict VPT package/ABI validation or examine packaged assets. The new
    collector requires `vpt validate`, checks VPT ID/version/build number,

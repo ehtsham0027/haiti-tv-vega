@@ -34,7 +34,7 @@ export function validateConfig(nativeDirectory) {
     if (JSON.stringify(pkg.devDependencies) !== JSON.stringify(lock.packages[''].devDependencies)) throw new Error('Root dependency lock differs from package.json.');
     if (pkg.engines.node !== '>=22.14.0 <23') throw new Error('Expected a compatible Node.js 22 range.');
     const sdk = JSON.parse(readFileSync('vega-sdk-requirements.json', 'utf8'));
-    if (sdk.vegaSdkVersion !== '2.0.10945' || readFileSync('.nvmrc', 'utf8').trim() !== '22.14.0') throw new Error('Unexpected toolchain pins.');
+    if (sdk.vegaSdkVersion !== '2.0.15159' || readFileSync('.nvmrc', 'utf8').trim() !== '22.14.0') throw new Error('Unexpected toolchain pins.');
   }
   console.log(`Validated ${nativeDirectory ? 'generated native configuration' : 'source manifest and toolchain pins'}. SDK/VPT validation runs separately.`);
 }
