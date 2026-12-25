@@ -337,6 +337,8 @@ async function boot() {
   } catch {
     setStatus('Haiti TV could not initialize its device storage. Close and reopen the app.');
     $('settings').focus();
+  } finally {
+    $('launchSplash').hidden = true;
   }
 }
 

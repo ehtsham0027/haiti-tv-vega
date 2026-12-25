@@ -1,6 +1,8 @@
 :root { color-scheme: dark; font-family: Arial, Helvetica, sans-serif; background: #081425; color: #f4f7fb; font-size: clamp(16px, 1.35vw, 28px); }
 * { box-sizing: border-box; }
-body { margin: 0; padding: 3vh 3vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: radial-gradient(ellipse at top right, #183654, #081425 70%); }
+body { margin: 0; padding: 3vh 3vw; height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(#08142545, #08142570), url('background.jpeg') center / cover no-repeat #081425; }
+#launchSplash { position: fixed; inset: 0; z-index: 30; background: #074bb2; display: grid; place-items: center; pointer-events: none; }
+#launchSplash img { width: 100%; height: 100%; object-fit: contain; }
 header { display: flex; align-items: center; gap: 1.2vw; min-height: 11vh; }
 .brand { width: 6vw; height: 8vh; object-fit: contain; }
 h1 { font-size: 1.6rem; margin: 0; } h2 { font-size: 1.15rem; margin: 0 0 1.2vh; }

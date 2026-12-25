@@ -8,6 +8,7 @@ const bundle = await build({
   alias: { 'shaka-player/dist/shaka-player.compiled.js': path.join(root, 'tests/fake-player.mjs') },
 });
 const files = { '/': ['src/web/index.html', 'text/html'], '/index.html': ['src/web/index.html', 'text/html'], '/app.css': ['src/web/app.css', 'text/css'], '/logo.png': ['assets/logo.png', 'image/png'] };
+for (const file of ['logo-small.png', 'splash.jpeg', 'background.jpeg']) files['/' + file] = ['assets/' + file, file.endsWith('.png') ? 'image/png' : 'image/jpeg'];
 http.createServer(async (request, response) => {
   const url = request.url.split('?')[0];
   if (url === '/app.js') { response.writeHead(200, { 'Content-Type': 'text/javascript' }); response.end(bundle.outputFiles[0].contents); return; }

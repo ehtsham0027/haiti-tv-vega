@@ -6,7 +6,7 @@ on:
       build_number:
         description: Vega build number (must exceed previous Amazon submissions)
         required: true
-        default: '24'
+        default: '25'
         type: string
       app_version:
         description: App version (increase for updates, for example 24.0.1)

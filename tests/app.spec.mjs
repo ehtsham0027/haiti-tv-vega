@@ -109,6 +109,7 @@ test('production Shaka bundle boots and renders catalog without script errors', 
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await setup(page, { production: true });
+  await expect(page.locator('#launchSplash')).toBeHidden();
   await expect(page.locator('#status')).toHaveText('Select a channel to watch.');
   expect(errors).toEqual([]);
 });

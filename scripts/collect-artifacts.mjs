@@ -53,11 +53,13 @@ if (manifests.length !== 1) throw new Error(`Expected one extracted Haiti TV pac
 const packageRoot = path.dirname(manifests[0]);
 const packagedManifest = TOML.parse(await readFile(manifests[0], 'utf8'));
 assertManifest(packagedManifest);
-for (const file of ['index.html', 'app.js', 'app.css', 'logo.png', 'SHAKA-LICENSE']) {
+for (const file of ['index.html', 'app.js', 'app.css', 'logo.png', 'logo-small.png', 'splash.jpeg', 'background.jpeg', 'SHAKA-LICENSE']) {
   const actual = await readFile(path.join(packageRoot, 'assets/haiti', file));
   const expected = await readFile(path.join('dist/haiti', file));
   if (!actual.equals(expected)) throw new Error(`Packaged web asset differs or is missing: ${file}`);
 }
+const packagedIcon = await readFile(path.join(packageRoot, 'assets/image/HaitiTV.png'));
+if (!packagedIcon.equals(await readFile('assets/logo.png'))) throw new Error('Packaged launcher icon differs from the supplied artwork.');
 // RN 0.83 apps use the OS-provided runtime and ship compiled Hermes bytecode
 // in bundle/. They do not need an app-owned native library in lib/.
 const hermes = await readFile(path.join(packageRoot, 'bundle/index.hermes.bundle'));

@@ -2,6 +2,10 @@
 
 ## December 25, 2026
 
+- Apply the four supplied icon, background and splash images unchanged. Display
+  the splash during app initialization, dismiss it on success/error, and verify
+  all eight bundled web assets plus the launcher icon in the native package.
+  Increase the workflow default build number to 25 for the branding update.
 - Successfully built and strictly validated the genuine armv7 Release VPKG in
   GitHub Actions run `51661174364` from commit `9ab1ae2f688e04779883e59737eb9f26c45c3031`.
   All 13 tests passed. Uploaded package and diagnostic artifacts, downloaded the

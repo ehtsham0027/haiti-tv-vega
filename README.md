@@ -9,6 +9,18 @@ produced `Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg`; all 13 tests and strict VPT
 validation passed. Physical-device playback testing and Amazon publication
 remain separate requirements. See [the validation record](VALIDATION.md).
 
+## Supplied branding
+
+The supplied 512px icon is used for the Vega launcher and player placeholder;
+the supplied 114px icon is used in the header. The supplied background JPEG
+fills the app behind the readable panels. The supplied 1920x1080 splash JPEG
+is shown while the app initializes and loads its channel catalog, then dismissed
+on either success or error. Artwork is copied unchanged, without cropping or
+regeneration. This is an in-app loading screen, not an OS-controlled boot screen.
+
+Branding updates use build number **25**. The build 24 validation record below
+describes the earlier package until the new build is separately validated.
+
 ## Pinned toolchain
 
 | Item | Version / configuration |
@@ -20,7 +32,7 @@ remain separate requirements. See [the validation record](VALIDATION.md).
 | Runtime | React Native `0.83`, Vega `react-native-kepler` 4.x |
 | Physical-device package | `armv7` Release VPKG |
 | Package ID | `com.haiti.haitinewschannel` |
-| Default app version / build | `24.0.0` / `24` |
+| Default app version / build | `24.0.0` / `25` |
 
 Amazon's [CI guide](https://developer.amazon.com/docs/vega/2.0/continuous-integration)
 documents non-interactive installation and optional VVD exclusion. Its example
@@ -97,7 +109,7 @@ https://github.com/ehtsham0027/haiti-tv-vega on `main`. A ZIP export does not co
 2. Select **Actions**. Enable workflows for the repository if GitHub asks.
 3. Select **Build Haiti TV for Vega**.
 4. Select **Run workflow**, choose branch **main**, and supply:
-   - **build_number**: `24` for the initial run only if it exceeds any existing
+   - **build_number**: `25` for the branding update only if it exceeds any existing
      Vega build submitted to Amazon. Increase it for subsequent submissions.
    - **app_version**: `24.0.0` for the initial version; increase it for updates.
 5. Select **Run workflow** and open the resulting run to watch the steps.
@@ -142,7 +154,7 @@ before compilation, and VPT validates the real generated package afterward.
 7. Requires exactly one fresh `build/armv7-release/*.vpkg`. Runs
    `vega exec vpt validate <package>` with strict ABI checking, reads actual
    package metadata with `vpt info --json`, and unpacks it with VPT to confirm
-   the manifest, compiled runtime and exact bundled HTML/JS/CSS/branding/license.
+   the manifest, compiled runtime, launcher icon and exact bundled HTML/JS/CSS/branding/license.
 8. Writes a SHA-256 checksum and `VALIDATED.json` **only after all checks pass**.
    Only that successful build can upload the package artifact. Failed runs still
    try to upload bounded diagnostics without uploading a partial/stale package.

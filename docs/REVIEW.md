@@ -25,7 +25,7 @@ Fire OS app and Laravel backend are not modified by this repository.
 4. Original artifact collection checks package metadata but does not invoke
    strict VPT package/ABI validation or examine packaged assets. The new
    collector requires `vpt validate`, checks VPT ID/version/build number,
-   unpacks the actual package using VPT, compares all five web assets with the
+   unpacks the actual package using VPT, compares all eight web assets with the
    built source, and requires the compiled RN 0.83 Hermes bytecode payload in
    `bundle/index.hermes.bundle` (the RN runtime itself is OS-provided).
 5. CI refuses existing native output to prevent an old package from being
@@ -45,9 +45,10 @@ Fire OS app and Laravel backend are not modified by this repository.
 
 ## Scope and remaining risks
 
-All application files under `src/native`, `src/web`, `assets` and the existing
-test files are copied unchanged. The new work concerns packaging, configuration,
-validation and documentation. The public API contract remains `platform=fire_tv`.
+The initial port copied application files unchanged. The later branding update
+applies the user's four supplied images, adds the in-app initialization splash,
+and updates the web asset build/validation paths. Native playback and backend
+authorization behavior are unchanged. The public API contract remains `platform=fire_tv`.
 
 Read the original application notes for preview behavior, device IDs and
 limitations. WebView playback depends on stream codec and CORS support. RTSP
