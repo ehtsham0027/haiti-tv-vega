@@ -2,6 +2,13 @@
 
 ## December 25, 2026
 
+- Branding build 25 succeeded in run `51740226444` from source commit
+  `91dedce4147853e896c389dcb65817400d04d234`. All 13 tests, native compilation,
+  strict VPT validation, eight web-asset comparisons and launcher-icon comparison
+  passed. Downloaded the genuine 766,859-byte VPKG and verified SHA-256
+  `5b09af18c07783f76b520e925de72878a874b97eb64c9d7285773cd36f8ef9a3`.
+  Refreshed the three full-HD listing screenshots with the supplied artwork.
+
 - Apply the four supplied icon, background and splash images unchanged. Display
   the splash during app initialization, dismiss it on success/error, and verify
   all eight bundled web assets plus the launcher icon in the native package.

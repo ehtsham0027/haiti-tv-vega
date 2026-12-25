@@ -4,8 +4,8 @@ This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
 **Current status: a genuine Release `.vpkg` was built and validated successfully.**
-[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364)
-produced `Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg`; all 13 tests and strict VPT
+[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51740226444)
+produced `Haiti-TV-Vega-v24.0.0-build25-armv7.vpkg`; all 13 tests and strict VPT
 validation passed. Physical-device playback testing and Amazon publication
 remain separate requirements. See [the validation record](VALIDATION.md).
 
@@ -18,8 +18,9 @@ is shown while the app initializes and loads its channel catalog, then dismissed
 on either success or error. Artwork is copied unchanged, without cropping or
 regeneration. This is an in-app loading screen, not an OS-controlled boot screen.
 
-Branding updates use build number **25**. The build 24 validation record below
-describes the earlier package until the new build is separately validated.
+Branding build **25** passed all 13 tests, native Release compilation and strict
+VPT/content validation. All four supplied images were checked byte-for-byte in
+the packaged assets; the downloaded VPKG checksum was independently verified.
 
 ## Pinned toolchain
 
@@ -168,12 +169,12 @@ After the workflow finishes successfully:
 
 1. Open **Actions → the completed run → Summary**.
 2. Under **Artifacts**, click
-   **`Haiti-TV-Vega-v24.0.0-build24-armv7`** (or your selected version/build).
+   **`Haiti-TV-Vega-v24.0.0-build25-armv7`** (or your selected version/build).
    You must be signed in to download. Download within the one-day retention period.
 3. Extract the downloaded artifact ZIP. Its contents are:
 
 ```text
-Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg
+Haiti-TV-Vega-v24.0.0-build25-armv7.vpkg
 SHA256SUMS.txt
 PACKAGE-INFO.json
 SDK-VERSION.txt
@@ -184,9 +185,9 @@ VALIDATED.json
 4. Verify the extracted file with PowerShell (adjust paths/version/build):
 
 ```powershell
-$downloadFolder = Join-Path $env:USERPROFILE 'Downloads\Haiti-TV-Vega-build24'
-Expand-Archive -LiteralPath (Join-Path $env:USERPROFILE 'Downloads\Haiti-TV-Vega-v24.0.0-build24-armv7.zip') -DestinationPath $downloadFolder
-$packagePath = Join-Path $downloadFolder 'Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg'
+$downloadFolder = Join-Path $env:USERPROFILE 'Downloads\Haiti-TV-Vega-build25'
+Expand-Archive -LiteralPath (Join-Path $env:USERPROFILE 'Downloads\Haiti-TV-Vega-v24.0.0-build25-armv7.zip') -DestinationPath $downloadFolder
+$packagePath = Join-Path $downloadFolder 'Haiti-TV-Vega-v24.0.0-build25-armv7.vpkg'
 $expectedHash = ((Get-Content -LiteralPath (Join-Path $downloadFolder 'SHA256SUMS.txt') -Raw) -split '\s+')[0]
 $actualHash = (Get-FileHash -LiteralPath $packagePath -Algorithm SHA256).Hash
 if ($actualHash -ne $expectedHash) { throw 'Package checksum mismatch' }

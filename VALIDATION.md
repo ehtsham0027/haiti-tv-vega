@@ -1,4 +1,4 @@
-﻿# Packaging validation — December 25, 2026
+# Packaging validation — December 25, 2026
 
 **A genuine armv7 Release VPKG was generated, validated and downloaded.**
 Physical-device playback was not tested, and no Amazon submission was performed.
@@ -6,15 +6,15 @@ Physical-device playback was not tested, and no Amazon submission was performed.
 ## Successful execution
 
 - Repository: https://github.com/ehtsham0027/haiti-tv-vega
-- [Successful workflow run 51661174364](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364)
-- Source commit: `9ab1ae2f688e04779883e59737eb9f26c45c3031`
-- [Package artifact](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364/artifacts/17799625005)
+- [Successful workflow run 51740226444](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51740226444)
+- Source commit: `91dedce4147853e896c389dcb65817400d04d234`
+- [Package artifact](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51740226444/artifacts/17830577844)
   (one-day retention; the downloaded local copy remains available).
-- Filename: `Haiti-TV-Vega-v24.0.0-build24-armv7.vpkg`
-- File size: **564,050 bytes**.
-- Package ID: `com.haiti.haitinewschannel`; version **24.0.0**, build **24**.
+- Filename: `Haiti-TV-Vega-v24.0.0-build25-armv7.vpkg`
+- File size: **766,859 bytes**.
+- Package ID: `com.haiti.haitinewschannel`; version **24.0.0**, build **25**.
 - SHA-256:
-  `b799bd8cb9132c483e9ca869110469da676a63e3a1a30885d52221f20f5d2e38`
+  `5b09af18c07783f76b520e925de72878a874b97eb64c9d7285773cd36f8ef9a3`
 
 | Runner check | Result |
 | --- | --- |
@@ -29,7 +29,7 @@ Physical-device playback was not tested, and no Amazon submission was performed.
 | Release build | Official react-native build-vega command succeeded |
 | Final package validation | Official VPT passed with strict ABI checking |
 | Package metadata | ID, version and build number matched |
-| Unpacked package | All five web assets matched; manifest verified |
+| Unpacked package | All eight web assets and launcher icon matched; manifest verified |
 | Compiled runtime | Hermes bytecode present, 34,710 bytes |
 | Artifact upload | Package and diagnostics uploaded successfully |
 | Download integrity | ZIP integrity passed; local SHA matched SHA256SUMS.txt and VALIDATED.json |
@@ -37,12 +37,35 @@ Physical-device playback was not tested, and no Amazon submission was performed.
 The native command was:
 
 ```sh
-npx --no-install react-native build-vega --build-type Release --build-version 24.0.0 --build-number 24
+npx --no-install react-native build-vega --build-type Release --build-version 24.0.0 --build-number 25
 ```
 
-Local release files are in `../releases/vega-v24/` in the original Windows
+Local release files are in `../releases/vega-v24-build25/` in the original Windows
 workspace. They include the VPKG, checksum, SDK versions, package metadata,
 `VALIDATED.json`, full successful job log and diagnostic artifact ZIP.
+
+## Supplied artwork and screenshots
+
+| Supplied image | App usage |
+| --- | --- |
+| App_Icon.png, 512x512 | Launcher icon and player placeholder |
+| App_Icon_1.png, 114x114 | Header logo |
+| Splash_Screen.jpeg, 1920x1080 | Full-screen in-app initialization splash |
+| Background.jpeg, 1600x900 | App background beneath readable panels |
+
+All four source images are copied unchanged. VPT extraction/content validation
+confirmed the supplied images in the genuine package. The splash is dismissed
+after initialization/catalog loading succeeds or fails; it is not an OS boot screen.
+
+Three refreshed PNG screenshots are saved at 1920x1080 in the local release's
+`screenshots/` folder and screenshot ZIP: home, channel browsing and splash.
+They use the production web bundle with the existing local channel catalog and
+a simulated native catalog bridge. No streams are fetched/played. These are
+browser-rendered captures, not physical-device screenshots.
+
+The earlier build 24 remains available locally in `../releases/vega-v24/`;
+its [successful run](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364)
+is historical. Use build 25 for the supplied branding.
 
 ## Local preparation checks
 
@@ -81,7 +104,9 @@ the extracted `.vpkg` is the application package.
 ## Preserved originals and remaining acceptance
 
 Changes are confined to the standalone `Haiti-TV-Vega-GitHub` repository and new
-release outputs. Existing application source/tests were copied unchanged.
+release outputs. The branding update changes the supplied images, background,
+initialization splash and related asset validation. Playback/access logic remains
+unchanged; the existing production browser test also checks splash dismissal.
 The Laravel backend, Fire OS app and original Vega source were not edited.
 Original release hashes remain:
 

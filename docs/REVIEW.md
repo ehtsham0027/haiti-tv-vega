@@ -37,7 +37,7 @@ Fire OS app and Laravel backend are not modified by this repository.
 7. Native configuration, SDK doctor, project doctor and native TypeScript checks
    run before compilation. Strict VPT checks run on the generated package.
    These checks, native Release compilation and final VPT validation passed on
-   Ubuntu in [run 51661174364](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51661174364).
+   Ubuntu in [run 51740226444](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51740226444).
    Actual playback remains unverified pending physical-device testing.
 8. No `.env`, `.npmrc`, keys, credentials, PHP files, Android source, APKs,
    database files, SDK redistributions or backend files are included. The
