@@ -3,7 +3,7 @@
 schema-version = 1
 
 [package]
-id = "com.haiti.haitinewschannel"
+id = "com.haitinewstv.firetv"
 title = "Haiti TV"
 version = "24.0.0"
 icon = "@image/HaitiTV.png"
@@ -13,7 +13,7 @@ min = "2.0"
 target = "2.0"
 
 [[components.interactive]]
-id = "com.haiti.haitinewschannel.main"
+id = "com.haitinewstv.firetv.main"
 runtime-module = "/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0"
 categories = ["com.amazon.category.main", "com.amazon.category.kepler.media"]
 launch-type = "singleton"
@@ -38,14 +38,14 @@ id = "com.amazon.gipc.uuid.*"
 [[offers.service]]
 id = "com.amazon.gipc.uuid.*"
 [[offers.interaction]]
-id = "com.haiti.haitinewschannel.main"
+id = "com.haitinewstv.firetv.main"
 
 [[offers.module]]
-id = "/com.haiti.haitinewschannel.main@IMod1"
-includes-messages = ["pkg://com.haiti.haitinewschannel.main"]
+id = "/com.haitinewstv.firetv.main@IMod1"
+includes-messages = ["pkg://com.haitinewstv.firetv.main"]
 
 [[message]]
-uri = "pkg://com.haiti.haitinewschannel.main"
+uri = "pkg://com.haitinewstv.firetv.main"
 sender-privileges = ["*"]
 receiver-privileges = ["self"]
 

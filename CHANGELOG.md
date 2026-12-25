@@ -2,6 +2,11 @@
 
 ## December 25, 2026
 
+- Change the standalone Vega package and all launch/message identities to
+  `com.haitinewstv.firetv` for the new Amazon listing. Keep version 24.0.0 and
+  build 25; align the local build default with the existing workflow input.
+  Preserve previous validation under its original identity as historical evidence.
+
 - Branding build 25 succeeded in run `51740226444` from source commit
   `91dedce4147853e896c389dcb65817400d04d234`. All 13 tests, native compilation,
   strict VPT validation, eight web-asset comparisons and launcher-icon comparison

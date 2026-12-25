@@ -3,11 +3,10 @@
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
-**Current status: a genuine Release `.vpkg` was built and validated successfully.**
-[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51740226444)
-produced `Haiti-TV-Vega-v24.0.0-build25-armv7.vpkg`; all 13 tests and strict VPT
-validation passed. Physical-device playback testing and Amazon publication
-remain separate requirements. See [the validation record](VALIDATION.md).
+**Current status: the standalone app now targets the new listing package ID
+`com.haitinewstv.firetv`, version 24.0.0, build 25.** Native validation for this
+identity is pending. Previous successful builds used the old package ID and are
+historical evidence only; see [VALIDATION.md](VALIDATION.md).
 
 ## Supplied branding
 
@@ -18,9 +17,9 @@ is shown while the app initializes and loads its channel catalog, then dismissed
 on either success or error. Artwork is copied unchanged, without cropping or
 regeneration. This is an in-app loading screen, not an OS-controlled boot screen.
 
-Branding build **25** passed all 13 tests, native Release compilation and strict
-VPT/content validation. All four supplied images were checked byte-for-byte in
-the packaged assets; the downloaded VPKG checksum was independently verified.
+All four supplied images and the complete runtime/API integrations are preserved
+for the package-ID change. The workflow verifies the actual packaged artwork
+and compiled payload before uploading a release artifact.
 
 ## Pinned toolchain
 
@@ -32,7 +31,7 @@ the packaged assets; the downloaded VPKG checksum was independently verified.
 | Device OS | Vega OS minimum `2.0`, target `2.0` |
 | Runtime | React Native `0.83`, Vega `react-native-kepler` 4.x |
 | Physical-device package | `armv7` Release VPKG |
-| Package ID | `com.haiti.haitinewschannel` |
+| Package ID | `com.haitinewstv.firetv` |
 | Default app version / build | `24.0.0` / `25` |
 
 Amazon's [CI guide](https://developer.amazon.com/docs/vega/2.0/continuous-integration)
@@ -195,9 +194,9 @@ Get-Content -LiteralPath (Join-Path $downloadFolder 'VALIDATED.json')
 ```
 
 Upload the extracted **`.vpkg`**, not the GitHub artifact ZIP, to the Vega OS
-release track of your existing Amazon app **after physical-device acceptance**.
-Keep the Fire OS APK on the Fire OS track. Both use the same established package
-ID. CI does not sign with production credentials or publish to Amazon.
+new Amazon Appstore listing for **com.haitinewstv.firetv** after physical-device
+acceptance. The original Fire OS application keeps its original package ID and
+listing. CI does not submit or publish anything to Amazon.
 
 The diagnostics artifact is named
 `Haiti-TV-Vega-diagnostics-<run-id>-<attempt>`. It contains installer/build/test

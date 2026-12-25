@@ -8,7 +8,7 @@ Fire OS app and Laravel backend are not modified by this repository.
 
 1. The original source has **no committed `manifest.toml`**. Its configurator
    constructs one from the SDK's WebView template. This repository adds a
-   reviewable app manifest for `com.haiti.haitinewschannel`, Vega OS 2.0 and
+   reviewable app manifest for `com.haitinewstv.firetv`, Vega OS 2.0 and
    the RN 0.83 runtime. CI checks its syntax/identity/services, merges it with
    SDK template capabilities. VPT validates the SDK-generated package manifest
    after the build supplies its required OS module declarations.

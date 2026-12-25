@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import TOML from '@iarna/toml';
 
-export const PACKAGE_ID = 'com.haiti.haitinewschannel';
+export const PACKAGE_ID = 'com.haitinewstv.firetv';
 export const COMPONENT_ID = PACKAGE_ID + '.main';
 export const RUNTIME = '/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0';
 export function assertManifest(manifest) {
