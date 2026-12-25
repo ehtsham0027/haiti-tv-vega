@@ -2,6 +2,12 @@
 
 ## December 25, 2026
 
+- New-listing package `com.haitinewstv.firetv` passed all 13 tests and native/VPT
+  validation in run `51753921424` from commit `586cfa5af80178f6e9a9a83fce15ab0e993f5911`.
+  Downloaded the 766,870-byte version 24.0.0/build 25 VPKG and verified
+  SHA-256 `438880c8201f4bca4373362509a89fd988d90eba988664001822f6834d482a0a`.
+  Preserve the previous package separately; no Amazon submission was performed.
+
 - Change the standalone Vega package and all launch/message identities to
   `com.haitinewstv.firetv` for the new Amazon listing. Keep version 24.0.0 and
   build 25; align the local build default with the existing workflow input.

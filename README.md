@@ -3,10 +3,12 @@
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
-**Current status: the standalone app now targets the new listing package ID
-`com.haitinewstv.firetv`, version 24.0.0, build 25.** Native validation for this
-identity is pending. Previous successful builds used the old package ID and are
-historical evidence only; see [VALIDATION.md](VALIDATION.md).
+**Current status: the new-listing Release VPKG was generated and validated.**
+[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/51753921424) produced the genuine package for
+`com.haitinewstv.firetv`, version **24.0.0**, build **25**. All 13 tests, native
+Release compilation and strict VPT/content validation passed. The downloaded
+file's SHA-256 was verified. Physical-device testing remains separate; nothing
+was submitted to Amazon. See [VALIDATION.md](VALIDATION.md).
 
 ## Supplied branding
 
