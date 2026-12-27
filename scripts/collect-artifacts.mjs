@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import TOML from '@iarna/toml';
-import { assertManifest, PACKAGE_ID } from './validate-config.mjs';
+import { assertManifest, assertIcon, PACKAGE_ID } from './validate-config.mjs';
 
 const native = path.resolve(process.argv[2]);
 const buildNumber = process.argv[3];
@@ -59,6 +59,7 @@ for (const file of ['index.html', 'app.js', 'app.css', 'logo.png', 'logo-small.p
   if (!actual.equals(expected)) throw new Error(`Packaged web asset differs or is missing: ${file}`);
 }
 const packagedIcon = await readFile(path.join(packageRoot, 'assets/image/HaitiTV.png'));
+assertIcon(packagedIcon);
 if (!packagedIcon.equals(await readFile('assets/logo.png'))) throw new Error('Packaged launcher icon differs from the supplied artwork.');
 // RN 0.83 apps use the OS-provided runtime and ship compiled Hermes bytecode
 // in bundle/. They do not need an app-owned native library in lib/.

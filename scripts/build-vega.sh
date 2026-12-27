@@ -5,7 +5,7 @@ cd "$project_root"
 source scripts/ci/sdk-env.sh
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'This CI packaging script requires Ubuntu x64.' >&2; exit 1; }
 command -v vega >/dev/null || { echo 'The official Vega SDK is unavailable. Build stopped.' >&2; exit 1; }
-export VEGA_BUILD_NUMBER="${VEGA_BUILD_NUMBER:-25}"
+export VEGA_BUILD_NUMBER="${VEGA_BUILD_NUMBER:-26}"
 export VEGA_APP_VERSION="${VEGA_APP_VERSION:-24.0.0}"
 node scripts/ci/preflight.mjs
 node scripts/validate-config.mjs

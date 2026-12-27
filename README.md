@@ -1,5 +1,10 @@
 # Haiti TV Vega: free GitHub Actions packaging
 
+> Build 26 includes the access dialog, preview expiry, fullscreen overlays and
+> WebView error-handling changes described in
+> [the device investigation](docs/PENDING-DEVICE-FIXES.md). Build validation is
+> recorded separately; physical-device playback testing remains required.
+
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
@@ -34,7 +39,7 @@ and compiled payload before uploading a release artifact.
 | Runtime | React Native `0.83`, Vega `react-native-kepler` 4.x |
 | Physical-device package | `armv7` Release VPKG |
 | Package ID | `com.haitinewstv.firetv` |
-| Default app version / build | `24.0.0` / `25` |
+| Default app version / build | `24.0.0` / `26` |
 
 Amazon's [CI guide](https://developer.amazon.com/docs/vega/2.0/continuous-integration)
 documents non-interactive installation and optional VVD exclusion. Its example

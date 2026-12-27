@@ -52,16 +52,26 @@ test('D-pad, device information, Back and persistent device ID', async ({ page }
 });
 
 test('authorized playback, fullscreen and media pause work without fetching any stream', async ({ page }) => {
+  await page.clock.install();
   await setup(page);
   await page.locator('.channel').first().click();
   await expect.poll(() => page.evaluate(() => window.__loadedStreams)).toEqual(['https://example.com/free.m3u8']);
   await expect(page.locator('#play')).toHaveText('Pause');
   await page.locator('#fullscreen').click();
   await expect(page.locator('body')).toHaveClass('fullscreen');
+  await page.clock.fastForward(4100);
+  await expect(page.locator('#fullscreenControls')).toBeHidden();
+  await expect(page.locator('#playerNotice')).toBeHidden();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.locator('#leaveFullscreen')).toBeVisible();
+  await expect(page.locator('#leaveFullscreen')).toBeFocused();
+  await page.clock.fastForward(4100);
+  await expect(page.locator('#fullscreenControls')).toBeHidden();
   await page.keyboard.press('Escape');
   await expect(page.locator('body')).not.toHaveClass('fullscreen');
   await page.locator('#play').click();
   await expect(page.locator('#play')).toHaveText('Play');
+  expect(await page.evaluate(() => window.__playerConfig.streaming.bufferBehind)).toBe(10);
 });
 
 test('denied playback never loads a catalog URL or renders backend purchase directions', async ({ page }) => {
@@ -69,17 +79,42 @@ test('denied playback never loads a catalog URL or renders backend purchase dire
   await page.locator('.channel').nth(1).click();
   await expect(page.locator('#dialog')).toBeVisible();
   expect(await page.evaluate(() => window.__loadedStreams)).toEqual([]);
-  await expect(page.locator('#dialogText')).toContainText('existing account');
+  await expect(page.locator('#dialogText')).toContainText('Please call 1 888-927-4504 or visit https://haititvonline.com to watch all channels.');
+  const deviceId = (await page.locator('#deviceId').textContent()).replace('Device ID: ', '');
+  await expect(page.locator('#dialogText')).toContainText(`Your device ID: ${deviceId}`);
+  await expect(page.locator('#dialog a')).toHaveCount(0);
+  await expect(page.locator('#dialogClose')).toHaveText('Cancel');
 });
 
-test('preview expires after 20 seconds and Retry cannot reset it', async ({ page }) => {
+test('preview expires after 20 seconds, keeps access dialog open and cannot resume', async ({ page }) => {
   await page.clock.install();
   await setup(page);
   await page.locator('.channel').nth(1).click();
   await expect(page.locator('#play')).toHaveText('Pause');
+  await page.locator('#fullscreen').click();
   await page.clock.fastForward(20100);
   await expect(page.locator('#status')).toContainText('Preview ended');
   await expect(page.locator('#play')).toHaveText('Play');
+  await expect(page.locator('#dialog')).toBeVisible();
+  await expect(page.locator('#dialogClose')).toHaveText('Cancel');
+  expect(await page.locator('#video').evaluate(video => video.paused && !video.hasAttribute('src'))).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__destroyedPlayers || 0)).toBe(1);
+  await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'MediaPlay', bubbles: true })));
+  // Simulate a late/native playback attempt as well as the remote button.
+  await page.locator('#video').evaluate(video => video.play());
+  expect(await page.locator('#video').evaluate(video => video.paused)).toBe(true);
+  await page.clock.fastForward(180000);
+  await expect(page.locator('#dialog')).toBeVisible();
+  expect(await page.locator('#video').evaluate(video => video.paused)).toBe(true);
+  expect(await page.evaluate(() => window.__destroyedPlayers)).toBe(1);
+  await page.locator('#dialogClose').click();
+  await expect(page.locator('#dialog')).toBeHidden();
+  expect(await page.locator('#video').evaluate(video => video.paused)).toBe(true);
+  await page.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'MediaPlay', bubbles: true })));
+  await expect(page.locator('#dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#dialog')).toBeHidden();
+  await page.keyboard.press('Escape');
   await page.locator('#retry').click();
   await expect(page.locator('#dialog')).toBeVisible();
   expect(await page.evaluate(() => window.__loadedStreams.length)).toBe(1);

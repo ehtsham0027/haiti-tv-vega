@@ -29,6 +29,7 @@ export async function configureNative(destination) {
   await writeFile(manifestPath, TOML.stringify(manifest));
   await mkdir(path.join(destination, 'src'), { recursive: true });
   await copyFile(path.join(root, 'src/native/App.tsx'), path.join(destination, 'src/App.tsx'));
+  await copyFile(path.join(root, 'src/native/webview-errors.ts'), path.join(destination, 'src/webview-errors.ts'));
   await writeFile(path.join(destination, 'app.json'), JSON.stringify({ name: COMPONENT_ID, displayName: 'Haiti TV' }, null, 2) + '\n');
   await writeFile(path.join(destination, 'index.js'), "import { AppRegistry } from 'react-native';\nimport App from './src/App';\nimport { name } from './app.json';\nAppRegistry.registerComponent(name, () => App);\n");
   await writeFile(path.join(destination, 'tsconfig.ci.json'), JSON.stringify({ extends: './tsconfig.json', compilerOptions: { noEmit: true }, include: ['src/App.tsx'], exclude: ['node_modules'] }, null, 2));

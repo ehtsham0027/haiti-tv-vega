@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, StyleSheet, View, Text, Pressable } from 'react-native';
 import { WebView } from '@amazon-devices/webview';
+import { LOCAL_PAGE, isPageFailure, type LoadFailure } from './webview-errors';
 
-const LOCAL_PAGE = 'file:///pkg/assets/haiti/index.html';
 const API_BASE = 'https://haititivi.net/api/android/';
 
 export default function App() {
@@ -10,8 +10,31 @@ export default function App() {
   const alive = useRef(true);
   const active = useRef(AppState.currentState == null || AppState.currentState === 'active');
   const requests = useRef(new Set<AbortController>());
+  const pageLoaded = useRef(false);
+  const generation = useRef(0);
   const [failed, setFailed] = useState(false);
   const [pageKey, setPageKey] = useState(0);
+
+  function onLoadError(event: { nativeEvent: LoadFailure }) {
+    const error = event.nativeEvent;
+    const fatal = isPageFailure(error, pageLoaded.current);
+    // Do not log channel URLs, device IDs or authorization tokens.
+    console.warn('HaitiTV WebView load error', { code: error.code ?? error.statusCode, mainDocument: fatal });
+    if (!fatal) return; // Stream/image failures belong to the player, not app startup.
+    generation.current++;
+    for (const request of requests.current) request.abort();
+    requests.current.clear();
+    setFailed(true);
+  }
+
+  function retryPage() {
+    generation.current++;
+    for (const request of requests.current) request.abort();
+    requests.current.clear();
+    pageLoaded.current = false;
+    setPageKey(value => value + 1);
+    setFailed(false);
+  }
 
   function send(value: unknown) {
     if (!alive.current) return;
@@ -34,13 +57,14 @@ export default function App() {
   }, []);
 
   async function onMessage(event: { nativeEvent: { data: string } }) {
+    const origin = generation.current;
     let id: number | undefined;
     try {
       const raw = event.nativeEvent.data;
       if (raw.length > 2048) return;
       const message = JSON.parse(raw);
       if (message.type === 'exit') { BackHandler.exitApp(); return; }
-      if (message.type === 'ready') { send({ type: 'lifecycle', active: active.current }); return; }
+      if (message.type === 'ready') { pageLoaded.current = true; send({ type: 'lifecycle', active: active.current }); return; }
       if (message.type !== 'request' || !Number.isSafeInteger(message.id) || message.id < 1) return;
       id = message.id;
       if (!/^[A-Z0-9]{6,64}$/.test(message.deviceId)) throw new Error('Invalid device ID.');
@@ -62,17 +86,17 @@ export default function App() {
         });
         if (!response.ok) throw new Error('The service is unavailable. Please retry.');
         const payload = await response.json();
-        send({ type: 'response', id, payload });
+        if (origin === generation.current) send({ type: 'response', id, payload });
       } finally { clearTimeout(timer); requests.current.delete(controller); }
     } catch {
-      if (id !== undefined) send({ type: 'response', id, error: 'Unable to connect. Check your connection and retry.' });
+      if (id !== undefined && origin === generation.current) send({ type: 'response', id, error: 'Unable to connect. Check your connection and retry.' });
     }
   }
 
   return <View style={styles.root}>
     {failed ? <View style={styles.error}>
       <Text style={styles.text}>Haiti TV could not open. Please retry.</Text>
-      <Pressable hasTVPreferredFocus onPress={() => { setPageKey(value => value + 1); setFailed(false); }}>
+      <Pressable hasTVPreferredFocus onPress={retryPage}>
         <Text style={styles.button}>Retry</Text>
       </Pressable>
     </View> : <WebView
@@ -91,7 +115,8 @@ export default function App() {
       onMessage={onMessage}
       onShouldStartLoadWithRequest={request => request.url === LOCAL_PAGE}
       onCloseWindow={() => BackHandler.exitApp()}
-      onError={() => setFailed(true)}
+      onError={onLoadError}
+      onHttpError={onLoadError}
     />}
   </View>;
 }

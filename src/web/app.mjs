@@ -18,6 +18,8 @@ let playbackQueue = Promise.resolve();
 let fullscreen = false;
 let dialogAction = null;
 let priorFocus = null;
+let fullscreenTimer = null;
+let previewStopped = false;
 const budget = new PreviewBudget();
 
 function post(value) {
@@ -38,18 +40,45 @@ function request(method, channelId) {
   });
 }
 
-function setStatus(text) { $('status').textContent = text; $('playerNotice').textContent = text; }
+function setStatus(text) {
+  $('status').textContent = text;
+  $('playerNotice').textContent = text;
+  if (fullscreen) showFullscreenControls();
+}
+
+function showFullscreenControls() {
+  clearTimeout(fullscreenTimer);
+  document.body.classList.remove('fullscreen-idle');
+  if (!fullscreen) return;
+  fullscreenTimer = setTimeout(() => {
+    if (!fullscreen || video.paused || !$('dialog').hidden) return;
+    // Keep focus in the player instead of on an invisible remote-control button.
+    $('video').focus();
+    document.body.classList.add('fullscreen-idle');
+  }, 4000);
+}
 
 function pause() {
   video.pause();
   $('play').textContent = 'Play';
+  if (fullscreen) showFullscreenControls();
 }
 
 function expirePreview() {
   if (!budget.expired()) return false;
+  if (previewStopped) return true;
+  previewStopped = true;
   allowedToPlay = false;
   pause();
+  // Detach the media source immediately, even if player cleanup is queued.
+  // A late media event or remote Play must not resume an expired preview.
+  video.removeAttribute('src');
+  video.load();
   setStatus('Preview ended. This channel requires access on your existing account.');
+  // Pausing alone keeps Shaka fetching/retaining the expired preview's buffers.
+  playbackQueue = playbackQueue.catch(() => {}).then(resetPlayer).catch(() => {});
+  // No dismissal timer: only an explicit Cancel/Back closes this dialog.
+  accessInformation();
   return true;
 }
 
@@ -81,17 +110,17 @@ window.HaitiTV = {
 };
 
 function accessInformation() {
-  showDialog('Channel access', `This channel requires access on your existing account.\n\nDevice ID: ${deviceId}\n\nFree channels remain available.`);
+  showDialog('Channel access', `Please call 1 888-927-4504 or visit https://haititvonline.com to watch all channels.\n\nYour device ID: ${deviceId}`, null, 'Cancel');
 }
 
-function showDialog(title, text, action = null) {
+function showDialog(title, text, action = null, closeLabel = 'Close') {
   pause();
   priorFocus = document.activeElement;
   $('dialogTitle').textContent = title;
   $('dialogText').textContent = text;
   dialogAction = action;
   $('dialogCancel').hidden = !action;
-  $('dialogClose').textContent = action ? 'Exit' : 'Close';
+  $('dialogClose').textContent = action ? 'Exit' : closeLabel;
   $('dialog').hidden = false;
   (action ? $('dialogCancel') : $('dialogClose')).focus();
 }
@@ -106,6 +135,7 @@ function closeDialog() {
 function setFullscreen(value) {
   fullscreen = value;
   document.body.classList.toggle('fullscreen', value);
+  showFullscreenControls();
   if (value) $('leaveFullscreen').focus();
   else (document.querySelector('.channel[aria-current="true"]') || $('fullscreen')).focus();
 }
@@ -138,6 +168,7 @@ function playbackError() {
   allowedToPlay = false;
   pause();
   setStatus('This stream could not be played. Press Retry channel, or choose another channel.');
+  playbackQueue = playbackQueue.catch(() => {}).then(resetPlayer).catch(() => {});
 }
 
 async function loadAuthorized(item, decision, token) {
@@ -148,9 +179,10 @@ async function loadAuthorized(item, decision, token) {
   await player.attach(video);
   if (token !== selection || !active) return;
   player.addEventListener('error', () => { if (token === selection) playbackError(); });
-  player.configure({ streaming: { bufferingGoal: 15, rebufferingGoal: 2 } });
+  player.configure({ streaming: { bufferingGoal: 10, rebufferingGoal: 2, bufferBehind: 10 } });
   await player.load(decision.url);
   if (token !== selection || !active || document.hidden) { pause(); return; }
+  previewStopped = false;
   allowedToPlay = true;
   $('placeholder').hidden = true;
   $('play').disabled = false;
@@ -282,6 +314,15 @@ $('dialogClose').onclick = () => { const action = dialogAction; closeDialog(); a
 document.addEventListener('keydown', event => {
   const key = event.key;
   const code = event.keyCode;
+  if (fullscreen && $('dialog').hidden) {
+    const wasIdle = document.body.classList.contains('fullscreen-idle');
+    showFullscreenControls();
+    if (wasIdle && (key.startsWith('Arrow') || key === 'Enter')) {
+      event.preventDefault();
+      $('leaveFullscreen').focus();
+      return;
+    }
+  }
   if (key.startsWith('Arrow')) { event.preventDefault(); moveFocus(key); return; }
   if (key === 'Escape' || key === 'GoBack' || code === 27 || key === 'BrowserBack') {
     event.preventDefault();
@@ -306,8 +347,9 @@ video.addEventListener('playing', () => {
   if (!active || !allowedToPlay || !$('dialog').hidden || document.hidden || expirePreview()) { pause(); return; }
   budget.start();
   $('play').textContent = 'Pause';
+  if (fullscreen) showFullscreenControls();
 });
-video.addEventListener('pause', () => { $('play').textContent = 'Play'; });
+video.addEventListener('pause', () => { $('play').textContent = 'Play'; if (fullscreen) showFullscreenControls(); });
 video.addEventListener('error', () => { if (allowedToPlay) playbackError(); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) suspend();

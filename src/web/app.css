@@ -38,3 +38,5 @@ footer { display: flex; justify-content: space-between; font-size: .75rem; min-h
 #fullscreenControls { display: none; position: absolute; top: 3vh; right: 3vw; }
 body.fullscreen #screen { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 10; border-radius: 0; }
 body.fullscreen #fullscreenControls { display: block; }
+body.fullscreen.fullscreen-idle #fullscreenControls,
+body.fullscreen.fullscreen-idle #playerNotice { visibility: hidden; pointer-events: none; }

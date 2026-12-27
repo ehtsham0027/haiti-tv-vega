@@ -5,6 +5,9 @@ import TOML from '@iarna/toml';
 export const PACKAGE_ID = 'com.haitinewstv.firetv';
 export const COMPONENT_ID = PACKAGE_ID + '.main';
 export const RUNTIME = '/com.amazon.kepler.runtime.react_native_kepler_4@IReactNativeKepler_0';
+export function assertIcon(bytes) {
+  if (bytes.length > 1024 * 1024 || bytes.length < 24 || !bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) || bytes.readUInt32BE(16) !== 512 || bytes.readUInt32BE(20) !== 512) throw new Error('Launcher/settings icon must be a 512x512 PNG under 1 MiB.');
+}
 export function assertManifest(manifest) {
   if (manifest['schema-version'] !== 1 || manifest.package?.id !== PACKAGE_ID || manifest.package?.title !== 'Haiti TV') throw new Error('Manifest identity/schema does not match Haiti TV.');
   if (manifest.os?.version?.min !== '2.0' || manifest.os?.version?.target !== '2.0') throw new Error('Vega OS minimum and target must be 2.0.');
@@ -22,6 +25,7 @@ export function validateConfig(nativeDirectory) {
   const folder = nativeDirectory || '.';
   const manifest = TOML.parse(readFileSync(path.join(folder, 'manifest.toml'), 'utf8'));
   assertManifest(manifest);
+  assertIcon(readFileSync(path.join(folder, nativeDirectory ? 'assets/image/HaitiTV.png' : 'assets/logo.png')));
   const pkg = JSON.parse(readFileSync(path.join(folder, 'package.json'), 'utf8'));
   if (nativeDirectory) {
     const runtime = pkg.dependencies?.['@amazon-devices/react-native-kepler'] || '';

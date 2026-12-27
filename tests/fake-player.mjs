@@ -2,9 +2,9 @@
 class Player {
   static isBrowserSupported() { return true; }
   async attach(video) { this.video = video; }
-  configure() {}
+  configure(config) { window.__playerConfig = config; }
   addEventListener() {}
   async load(url) { window.__loadedStreams.push(url); }
-  async destroy() {}
+  async destroy() { window.__destroyedPlayers = (window.__destroyedPlayers || 0) + 1; }
 }
 export default { Player, polyfill: { installAll() {} } };
