@@ -5,12 +5,12 @@ cd "$project_root"
 source scripts/ci/sdk-env.sh
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || { echo 'This CI packaging script requires Ubuntu x64.' >&2; exit 1; }
 command -v vega >/dev/null || { echo 'The official Vega SDK is unavailable. Build stopped.' >&2; exit 1; }
-export VEGA_BUILD_NUMBER="${VEGA_BUILD_NUMBER:-26}"
+export VEGA_BUILD_NUMBER="${VEGA_BUILD_NUMBER:-27}"
 export VEGA_APP_VERSION="${VEGA_APP_VERSION:-24.0.0}"
 node scripts/ci/preflight.mjs
 node scripts/validate-config.mjs
 test -f dist/haiti/app.js || { echo 'Run npm ci and npm run test:ci before the native build.' >&2; exit 1; }
-test -f logs/tests-verified.json || { echo 'All 13 tests must pass before packaging.' >&2; exit 1; }
+test -f logs/tests-verified.json || { echo 'All 19 tests must pass before packaging.' >&2; exit 1; }
 native_root="$project_root/native-build/HaitiTV"
 # Require fresh output so an old VPKG can never be uploaded as a new build.
 [[ ! -e "$native_root" && ! -e "$project_root/artifacts/package" ]] || { echo 'Use a fresh checkout: native build or package output already exists.' >&2; exit 1; }

@@ -95,7 +95,7 @@ export default function App() {
 
   return <View style={styles.root}>
     {failed ? <View style={styles.error}>
-      <Text style={styles.text}>Haiti TV could not open. Please retry.</Text>
+      <Text style={styles.text}>Haiti TV Channel could not open. Please retry.</Text>
       <Pressable hasTVPreferredFocus onPress={retryPage}>
         <Text style={styles.button}>Retry</Text>
       </Pressable>

@@ -4,7 +4,7 @@ schema-version = 1
 
 [package]
 id = "com.haitinewstv.firetv"
-title = "Haiti TV"
+title = "Haiti TV Channel"
 version = "24.0.0"
 icon = "@image/HaitiTV.png"
 

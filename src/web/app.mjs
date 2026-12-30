@@ -3,6 +3,9 @@ import { catalogFrom, playbackDecision, createDeviceId, PreviewBudget } from './
 
 const $ = id => document.getElementById(id);
 const video = $('video');
+const APP_TITLE = 'Haiti TV Channel';
+const APP_VERSION = typeof __VEGA_APP_VERSION__ === 'undefined' ? '24.0.0' : __VEGA_APP_VERSION__;
+const BUILD_NUMBER = typeof __VEGA_BUILD_NUMBER__ === 'undefined' ? '27' : __VEGA_BUILD_NUMBER__;
 const pending = new Map();
 let requestId = 0;
 let selection = 0;
@@ -110,12 +113,18 @@ window.HaitiTV = {
 };
 
 function accessInformation() {
-  showDialog('Channel access', `Please call 1 888-927-4504 or visit https://haititvonline.com to watch all channels.\n\nYour device ID: ${deviceId}`, null, 'Cancel');
+  showDialog(APP_TITLE, `To watch all channels, visit:\nhttps://haititvonline.com\n\nYour device ID: ${deviceId}`, null, 'Cancel');
+}
+
+function deviceInformation() {
+  // Menu/device information must never replace an already-open access dialog.
+  if (!$('dialog').hidden) return;
+  accessInformation();
 }
 
 function showDialog(title, text, action = null, closeLabel = 'Close') {
   pause();
-  priorFocus = document.activeElement;
+  if ($('dialog').hidden) priorFocus = document.activeElement;
   $('dialogTitle').textContent = title;
   $('dialogText').textContent = text;
   dialogAction = action;
@@ -147,7 +156,7 @@ async function play() {
     if (selected) await selectChannel(selected);
     return;
   }
-  try { await video.play(); } catch { setStatus('Playback could not start. Press Retry channel.'); }
+  try { await video.play(); } catch { setStatus('Playback could not start. Select the channel again.'); }
 }
 
 function seek(seconds) {
@@ -167,7 +176,7 @@ async function resetPlayer() {
 function playbackError() {
   allowedToPlay = false;
   pause();
-  setStatus('This stream could not be played. Press Retry channel, or choose another channel.');
+  setStatus('This stream could not be played. Select the channel again, or choose another channel.');
   playbackQueue = playbackQueue.catch(() => {}).then(resetPlayer).catch(() => {});
 }
 
@@ -188,7 +197,7 @@ async function loadAuthorized(item, decision, token) {
   $('play').disabled = false;
   $('fullscreen').disabled = false;
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: item.title, artist: 'Haiti TV' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: item.title, artist: APP_TITLE });
   }
   setStatus(decision.preview ? '20-second preview · Access required for full playback.' : 'Live television');
   await play();
@@ -205,7 +214,6 @@ async function selectChannel(item) {
   $('channelTitle').textContent = item.title;
   $('play').disabled = true;
   $('fullscreen').disabled = true;
-  $('retry').disabled = false;
   $('placeholder').hidden = false;
   for (const button of document.querySelectorAll('.channel')) button.setAttribute('aria-current', String(button.dataset.channelId === item.id));
   setStatus('Checking channel access…');
@@ -302,10 +310,9 @@ function moveFocus(key) {
   best?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-$('settings').onclick = () => showDialog('Device information', `Haiti TV for Vega OS · Version 24.0.0\n\nDevice ID: ${deviceId}\n\nYour device ID is used to identify existing channel access. Free channels are available without paid access.`);
+$('settings').onclick = deviceInformation;
 $('refresh').onclick = refresh;
 $('play').onclick = () => video.paused ? play() : pause();
-$('retry').onclick = () => selected && selectChannel(selected);
 $('fullscreen').onclick = () => setFullscreen(true);
 $('leaveFullscreen').onclick = () => setFullscreen(false);
 $('dialogCancel').onclick = closeDialog;
@@ -328,10 +335,10 @@ document.addEventListener('keydown', event => {
     event.preventDefault();
     if (!$('dialog').hidden) closeDialog();
     else if (fullscreen) setFullscreen(false);
-    else showDialog('Exit Haiti TV?', 'Return to the Fire TV home screen?', () => post({ type: 'exit' }));
+    else showDialog(`Exit ${APP_TITLE}?`, 'Return to the Fire TV home screen?', () => post({ type: 'exit' }));
     return;
   }
-  if (key === 'ContextMenu' || code === 93) { event.preventDefault(); $('settings').click(); return; }
+  if (key === 'ContextMenu' || code === 93) { event.preventDefault(); deviceInformation(); return; }
   const media = ['MediaPlayPause', 'MediaPlay', 'MediaPause', 'MediaStop', 'MediaFastForward', 'MediaRewind'].includes(key) || [179, 227, 228].includes(code);
   if (!media) return;
   event.preventDefault();
@@ -356,7 +363,7 @@ document.addEventListener('visibilitychange', () => {
   else { active = true; expirePreview(); }
 });
 window.addEventListener('pagehide', suspend);
-window.addEventListener('offline', () => { suspend(); setStatus('Connection lost. Reconnect and press Retry channel.'); });
+window.addEventListener('offline', () => { suspend(); setStatus('Connection lost. Reconnect and select the channel again.'); });
 setInterval(expirePreview, 200);
 setInterval(() => { $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }, 1000);
 if ('mediaSession' in navigator) {
@@ -366,6 +373,7 @@ if ('mediaSession' in navigator) {
 }
 
 async function boot() {
+  $('buildInfo').textContent = `v${APP_VERSION} · Build ${BUILD_NUMBER}`;
   try {
     const stored = localStorage.getItem('haiti-tv-device-id-v1');
     deviceId = /^[A-Z0-9]{6,64}$/.test(stored || '') ? stored : createDeviceId(crypto);
@@ -377,7 +385,7 @@ async function boot() {
     post({ type: 'ready' });
     await refresh();
   } catch {
-    setStatus('Haiti TV could not initialize its device storage. Close and reopen the app.');
+    setStatus(`${APP_TITLE} could not initialize its device storage. Close and reopen the app.`);
     $('settings').focus();
   } finally {
     $('launchSplash').hidden = true;

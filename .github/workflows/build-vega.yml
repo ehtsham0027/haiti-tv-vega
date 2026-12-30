@@ -6,7 +6,7 @@ on:
       build_number:
         description: Vega build number (must exceed previous Amazon submissions)
         required: true
-        default: '26'
+        default: '27'
         type: string
       app_version:
         description: App version (increase for updates, for example 24.0.1)
@@ -86,7 +86,7 @@ jobs:
         timeout-minutes: 3
         run: npm run check:source 2>&1 | tee logs/source-validation.log
 
-      - name: Run all 16 tests
+      - name: Run all 19 tests
         timeout-minutes: 5
         run: npm run test:ci 2>&1 | tee logs/tests.log
 

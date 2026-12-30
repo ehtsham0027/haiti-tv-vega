@@ -1,5 +1,10 @@
 # Haiti TV Vega: free GitHub Actions packaging
 
+> December 30 source update: website-only dialogs, Menu guard, removal of Retry
+> channel, and the display name **Haiti TV Channel** are implemented locally.
+> These changes are **not in build 26**. The next packaging default is build 27;
+> no new VPKG is claimed. See [the implementation and launcher findings](docs/DEC-30-CHANGES.md).
+
 > Build 26 includes the access dialog, preview expiry, fullscreen overlays and
 > WebView error-handling changes described in
 > [the device investigation](docs/PENDING-DEVICE-FIXES.md). Build validation is
@@ -40,7 +45,7 @@ and compiled payload before uploading a release artifact.
 | Runtime | React Native `0.83`, Vega `react-native-kepler` 4.x |
 | Physical-device package | `armv7` Release VPKG |
 | Package ID | `com.haitinewstv.firetv` |
-| Default app version / build | `24.0.0` / `26` |
+| Default app version / next build | `24.0.0` / `27` |
 
 Amazon's [CI guide](https://developer.amazon.com/docs/vega/2.0/continuous-integration)
 documents non-interactive installation and optional VVD exclusion. Its example

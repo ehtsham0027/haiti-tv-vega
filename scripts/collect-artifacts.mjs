@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import TOML from '@iarna/toml';
-import { assertManifest, assertIcon, PACKAGE_ID } from './validate-config.mjs';
+import { assertManifest, assertIcon, APP_TITLE, PACKAGE_ID, COMPONENT_ID } from './validate-config.mjs';
 
 const native = path.resolve(process.argv[2]);
 const buildNumber = process.argv[3];
@@ -24,7 +24,7 @@ await writeFile('logs/vpt-package-validation.log', validation);
 const rawInfo = vpt(['info', source, '--json']);
 await writeFile('logs/vpt-package-info.json', rawInfo);
 const metadata = JSON.parse(rawInfo);
-if (metadata.id !== PACKAGE_ID || metadata.version !== appVersion || String(metadata.build_number) !== buildNumber) throw new Error('VPT metadata does not match the requested package/version/build number.');
+if (metadata.id !== PACKAGE_ID || metadata.title !== APP_TITLE || metadata.version !== appVersion || String(metadata.build_number) !== buildNumber) throw new Error('VPT metadata does not match the requested package/title/version/build number.');
 const contents = vpt(['show-contents', source]);
 await writeFile('logs/vpt-package-contents.txt', contents);
 const inspection = path.join(native, 'package-inspection/armv7');
@@ -53,6 +53,9 @@ if (manifests.length !== 1) throw new Error(`Expected one extracted Haiti TV pac
 const packageRoot = path.dirname(manifests[0]);
 const packagedManifest = TOML.parse(await readFile(manifests[0], 'utf8'));
 assertManifest(packagedManifest);
+const packagedApp = JSON.parse(await readFile(path.join(packageRoot, 'bundle/assets/app.json'), 'utf8'));
+if (packagedApp.name !== COMPONENT_ID || packagedApp.displayName !== APP_TITLE) throw new Error('Packaged AppRegistry identity/display name does not match the main component.');
+await writeFile('logs/launcher-identity.json', JSON.stringify({ packageId: PACKAGE_ID, title: APP_TITLE, mainComponent: COMPONENT_ID, appRegistryName: packagedApp.name, icon: packagedManifest.package.icon, packageIdentityChecks: 'passed', deviceLauncherAppearance: 'NOT TESTED', youtubeDetailsRootCause: 'UNRESOLVED - requires affected launcher state/logs' }, null, 2) + '\n');
 for (const file of ['index.html', 'app.js', 'app.css', 'logo.png', 'logo-small.png', 'splash.jpeg', 'background.jpeg', 'SHAKA-LICENSE']) {
   const actual = await readFile(path.join(packageRoot, 'assets/haiti', file));
   const expected = await readFile(path.join('dist/haiti', file));
@@ -74,7 +77,7 @@ await writeFile(path.join(output, 'SHA256SUMS.txt'), `${digest}  ${filename}\n`)
 await writeFile(path.join(output, 'PACKAGE-INFO.json'), JSON.stringify(metadata, null, 2) + '\n');
 await copyFile('logs/sdk-version.txt', path.join(output, 'SDK-VERSION.txt'));
 await copyFile('logs/sdk-installed.txt', path.join(output, 'SDK-INSTALLED.txt'));
-const status = { package: filename, packageId: PACKAGE_ID, version: appVersion, buildNumber, sha256: digest, bytes: size, sdk: JSON.parse(await readFile('vega-sdk-requirements.json', 'utf8')).vegaSdkVersion, node: process.versions.node, commit: process.env.GITHUB_SHA || null, runId: process.env.GITHUB_RUN_ID || null, vptValidation: 'passed (strict ABI)', metadata: 'passed', packagedWebAssets: 'matched', compiledRuntime: 'Hermes bytecode present', hermesBytecodeBytes: hermes.length, physicalDevicePlayback: 'NOT TESTED', amazonSubmission: 'NOT PERFORMED' };
+const status = { package: filename, packageId: PACKAGE_ID, title: APP_TITLE, version: appVersion, buildNumber, sha256: digest, bytes: size, sdk: JSON.parse(await readFile('vega-sdk-requirements.json', 'utf8')).vegaSdkVersion, node: process.versions.node, commit: process.env.GITHUB_SHA || null, runId: process.env.GITHUB_RUN_ID || null, vptValidation: 'passed (strict ABI)', metadata: 'passed', packagedWebAssets: 'matched', appRegistryIdentity: 'matched main component', packagedIcon: '512x512 PNG matched supplied artwork', compiledRuntime: 'Hermes bytecode present', hermesBytecodeBytes: hermes.length, physicalDevicePlayback: 'NOT TESTED', physicalDeviceLauncher: 'NOT TESTED - compatibility changes require client test', amazonSubmission: 'NOT PERFORMED' };
 // This marker is written last; the workflow uploads a package only after this point.
 await writeFile(path.join(output, 'VALIDATED.json'), JSON.stringify(status, null, 2) + '\n');
 console.log(`Genuine release VPKG passed VPT and content validation: ${filename}\nSHA-256: ${digest}\nPhysical-device playback testing remains required.`);

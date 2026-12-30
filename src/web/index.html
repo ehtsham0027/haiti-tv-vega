@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' http: https:; media-src http: https: blob:; connect-src http: https:; worker-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>Haiti TV</title>
+  <title>Haiti TV Channel</title>
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <div id="launchSplash" role="status" aria-label="Starting Haiti TV"><img src="splash.jpeg" alt="Haiti TV"></div>
+  <div id="launchSplash" role="status" aria-label="Starting Haiti TV Channel"><img src="splash.jpeg" alt="Haiti TV Channel"></div>
   <header>
-    <img class="brand" src="logo-small.png" alt="Haiti TV">
-    <div><h1>Haiti TV</h1><p>Live television</p></div>
+    <img class="brand" src="logo-small.png" alt="Haiti TV Channel">
+    <div><h1>Haiti TV Channel</h1><p>Live television</p></div>
     <span id="clock" aria-hidden="true"></span>
     <button id="refresh">Refresh channels</button>
     <button id="settings">Device information</button>
@@ -28,17 +28,16 @@
         <div id="playerNotice" role="status"></div>
         <div id="fullscreenControls"><button id="leaveFullscreen">Back to channels</button></div>
       </div>
-      <h2 id="channelTitle">Welcome to Haiti TV</h2>
+      <h2 id="channelTitle">Welcome to Haiti TV Channel</h2>
       <p id="status" role="status" aria-live="polite">Loading channels…</p>
       <div id="controls">
         <button id="play" disabled>Play</button>
-        <button id="retry" disabled>Retry channel</button>
         <button id="fullscreen" disabled>Full screen</button>
       </div>
       <p class="hint">Use the arrow buttons to browse, OK to select, and Back to return.</p>
     </section>
   </main>
-  <footer><span id="deviceId"></span><span>Menu: device information · Play/Pause: playback</span></footer>
+  <footer><span id="deviceId"></span><span id="buildInfo"></span><span>Menu: device information · Play/Pause: playback</span></footer>
   <div id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
     <div class="dialogCard"><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="dialogActions"><button id="dialogCancel" hidden>Cancel</button><button id="dialogClose">Close</button></div></div>
   </div>
