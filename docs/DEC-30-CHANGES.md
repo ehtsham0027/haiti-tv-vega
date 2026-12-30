@@ -3,7 +3,8 @@
 Scope: standalone Vega application only. Fire OS projects, Laravel backend,
 package ID `com.haitinewstv.firetv`, API endpoints and supplied artwork are
 preserved. App version remains 24.0.0. The next packaging default is 27 because
-26 was already generated and delivered; no new VPKG was generated for this update.
+26 was already generated and delivered. Following user authorization, build 27
+was generated and validated; see [its report](BUILD-27-VALIDATION.md).
 
 ## Implemented
 
@@ -37,6 +38,7 @@ preserved. App version remains 24.0.0. The next packaging default is 27 because
   app.json, document title, header, accessibility text, media-session artist,
   access dialog, exit prompt and native error message. Embedded image artwork
   is preserved; package/component identifiers are unchanged.
+- Footer shows the actual version and build from the packaging workflow inputs.
 - Source/native checks reject mismatched titles, multiple main components,
   wrong launch targets, wrong AppRegistry names and wrong native display names.
   The collector now also checks the actual unpacked bundle/assets/app.json and
@@ -98,9 +100,9 @@ Play, late playing events, Cancel/Back, denied reselection and continued free
 channel playback. Native configuration tests use a temporary template fixture;
 they are not SDK compilation or device launcher tests.
 
-Production web assets were bundled for the browser tests. Native SDK compilation,
-strict VPT validation of a new package and physical-device launcher/playback
-checks have not run for this update. Historical build-26 reports are unchanged.
+Production web assets, native TypeScript/SDK compilation and strict VPT
+validation passed in build 27. Physical-device launcher/playback checks remain
+pending. Historical build-26 reports are unchanged.
 
 References:
 

@@ -9,8 +9,9 @@ assuming Haiti TV contains a YouTube identifier. It does NOT prove the exact
 underlying cause on the client's device.
 
 No additional evidence-backed app-code repair was found during this research.
-The previously implemented UI changes and identity checks remain local, awaiting
-a future build 27. No new package is claimed to fix Home/Recents appearance.
+The UI changes and identity checks were subsequently compiled and validated in
+[build 27](BUILD-27-VALIDATION.md) following user authorization. Home/Recents
+appearance is still not device-verified or claimed fixed.
 
 ## Primary-source cases
 

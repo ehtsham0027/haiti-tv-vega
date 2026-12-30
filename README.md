@@ -1,9 +1,10 @@
 # Haiti TV Vega: free GitHub Actions packaging
 
-> December 30 source update: website-only dialogs, Menu guard, removal of Retry
-> channel, and the display name **Haiti TV Channel** are implemented locally.
-> These changes are **not in build 26**. The next packaging default is build 27;
-> no new VPKG is claimed. See [the implementation and launcher findings](docs/DEC-30-CHANGES.md).
+> December 30: **build 27** includes website-only dialogs, Menu guard, removal of
+> Retry channel, the display name **Haiti TV Channel**, and an on-screen build
+> number. It passed all 19 tests, native compilation and strict package checks.
+> [Build 27 validation and client checks](docs/BUILD-27-VALIDATION.md).
+> Physical-device launcher appearance and playback remain unverified.
 
 > Build 26 includes the access dialog, preview expiry, fullscreen overlays and
 > WebView error-handling changes described in
@@ -13,13 +14,14 @@
 This is a standalone **Vega-only** repository. It does not include or modify the
 Laravel backend or existing Fire OS application.
 
-**Current status: build 26 Release VPKG was generated and validated.**
-[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/52090081626) produced the genuine package for
-`com.haitinewstv.firetv`, version **24.0.0**, build **26**. All 16 tests, native
+**Current status: build 27 Release VPKG was generated and validated.**
+[Successful build](https://github.com/ehtsham0027/haiti-tv-vega/actions/runs/52733396194) produced the genuine package for
+`com.haitinewstv.firetv`, version **24.0.0**, build **27**. All 19 tests, native
 Release compilation and strict VPT/content validation passed. The downloaded
 file's SHA-256 was verified. Physical-device testing remains separate; nothing
-was submitted to Amazon. See [build 26 validation](docs/BUILD-26-VALIDATION.md).
-The previous build 25 report is preserved in [VALIDATION.md](VALIDATION.md).
+was submitted to Amazon. See [build 27 validation](docs/BUILD-27-VALIDATION.md).
+The previous [build 26 report](docs/BUILD-26-VALIDATION.md) and build 25 report in
+[VALIDATION.md](VALIDATION.md) are preserved.
 
 ## Supplied branding
 
